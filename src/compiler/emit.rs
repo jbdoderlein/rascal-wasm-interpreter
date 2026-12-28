@@ -3765,10 +3765,12 @@ impl<'a> Emitter<'a> {
         let variable = match self.known(name)? {
             Some(variable) if !variable.shared => variable,
             variable => {
-                let place = self.place(place);
+                let kind = variable.map_or(Kind::Any, |variable| variable.kind);
+                // The place of the expression is only for a value of kind `Any`.
+                let place = self.place(place.filter(|_| kind == Kind::Any));
                 let key = self.name(name);
                 let value = self.put(&place, "load", format!("{key}, {span}"));
-                return Ok(match variable.map_or(Kind::Any, |variable| variable.kind) {
+                return Ok(match kind {
                     Kind::Any => value,
                     kind => self.keep(kind.unwrap_any(&place), kind),
                 });

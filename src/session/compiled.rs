@@ -1208,8 +1208,11 @@ impl Evaluator<'_> {
         call: &Call,
     ) -> CompiledResult {
         let mut out = void();
-        (compiled.run)(self, f, args, call, &mut out)?;
-        Ok((!matches!(out.value, Value::Uninitialized)).then_some(out))
+        match (compiled.run)(self, f, args, call, &mut out) {
+            Ok(()) if matches!(out.value, Value::Uninitialized) => Ok(None),
+            Ok(()) => Ok(Some(out)),
+            Err(stop) => Err(*stop),
+        }
     }
     #[inline(always)]
     fn at(&mut self, start: usize, end: usize) {
@@ -1874,11 +1877,23 @@ impl Evaluator<'_> {
     }
     /// An operator with a Boolean result.
     fn compare(&self, op: &str, a: Arg, b: Arg, span: Span) -> Test {
-        // Many comparisons have two strings. They need no copies.
-        if let (Value::String(x), Value::String(y)) = (&a.view().value, &b.view().value) {
-            if matches!(op, "==" | "!=") {
-                return Ok((x == y) == (op == "=="));
-            }
+        // `binary_typed` has other rules for these values. The other values need no copies.
+        let special = |value: &TypedValue| {
+            matches!(
+                value.value,
+                Value::Function(_)
+                    | Value::Composed(_)
+                    | Value::Constructor(_)
+                    | Value::Location(_)
+                    | Value::DateTime(_)
+                    | Value::Real(_)
+                    | Value::Rational(_)
+            ) || matches!(value.ty.unlabel(), Type::Syntax(_))
+        };
+        let (x, y) = (a.view(), b.view());
+        if matches!(op, "==" | "!=") && !special(x) && !special(y) {
+            let same = x.value.language_equal(&y.value);
+            return Ok(same.map_err(|m| self.semantic(m, span))? == (op == "=="));
         }
         Ok(to_bool(&mut self.binary_typed(
             op,
