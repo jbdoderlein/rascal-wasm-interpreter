@@ -242,7 +242,7 @@ fn inherited(name: Ident, binding: &Binding, scope: ScopeId) -> Binding {
     binding
 }
 impl Stored for Scopes {
-    /// For each binding of a base, one bit tells if the module has the inherited binding.
+    /// For each binding of a base, a flag tells if the module has the inherited binding.
     fn write(&self, w: &mut Writer) {
         w.number(self.slots.len());
         for (id, scope) in self.slots.iter().enumerate() {

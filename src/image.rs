@@ -222,9 +222,6 @@ impl Reader {
             }
         }
     }
-}
-
-impl Reader {
     pub fn table<K: Stored + Ord + Clone + 'static, V: Stored + Clone + 'static>(
         &mut self,
     ) -> Shared<BTreeMap<K, V>> {
