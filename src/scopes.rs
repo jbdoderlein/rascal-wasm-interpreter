@@ -311,14 +311,18 @@ impl Resolutions {
         self
     }
 }
-/// Split a qualified name into its module and its member. Most names have no
-/// colon, and the search for one character is much cheaper than for two.
+/// Split a qualified name into its module and its member. The search for one character is
+/// much cheaper than for two.
 pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
-    if name.as_bytes().contains(&b':') {
-        name.rsplit_once("::")
-    } else {
-        None
+    let member = name.bytes().rposition(|byte| byte == b':')? + 1;
+    match name[..member].strip_suffix("::") {
+        Some(module) => Some((module, &name[member..])),
+        None => name.rsplit_once("::"),
     }
+}
+/// The module, if the name has one, and the member.
+pub(crate) fn qualification(name: &str) -> (Option<&str>, &str) {
+    split_qualified(name).map_or((None, name), |(module, member)| (Some(module), member))
 }
 
 const SPARE_SCOPES: usize = 64;
@@ -668,6 +672,15 @@ mod tests {
         Source, Span,
     };
     use std::sync::Arc;
+    #[test]
+    fn a_name_is_split_at_the_last_separator() {
+        for name in [
+            "", ":", "::", ":::", "::::", "a", "a:b", "a::", "::a", "a::b", "a::b::c", "a::b:c",
+            "a:b::c", "é::ü",
+        ] {
+            assert_eq!(split_qualified(name), name.rsplit_once("::"), "{name}");
+        }
+    }
     #[test]
     fn content_root_keeps_its_callback_until_disposal() {
         let mut scopes = Scopes::new();

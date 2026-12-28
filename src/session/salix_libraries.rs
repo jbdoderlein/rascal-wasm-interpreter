@@ -490,8 +490,8 @@ impl Evaluator<'_> {
         args: &[TypedValue],
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        if !super::library::module_available("Type", qualification, &self.session.imports)
-            || !super::library::TYPE_FUNCTIONS.contains(&name)
+        if !super::library::TYPE_FUNCTIONS.contains(&name)
+            || !super::library::module_available("Type", qualification, &self.session.imports)
         {
             return None;
         }

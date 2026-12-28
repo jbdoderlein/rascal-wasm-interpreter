@@ -140,9 +140,7 @@ pub(super) fn module_available(
 }
 
 pub(super) fn available(name: &str, imports: &BTreeSet<String>) -> bool {
-    let (qualification, name) = name
-        .rsplit_once("::")
-        .map_or((None, name), |(module, member)| (Some(module), member));
+    let (qualification, name) = crate::scopes::qualification(name);
     let exports_in_scope = |module: &str| {
         exports(module, name)
             || module == "ParseTree"
@@ -209,9 +207,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         self.check(span)?;
-        let (qualification, name) = name
-            .rsplit_once("::")
-            .map_or((None, name), |(module, function)| (Some(module), function));
+        let (qualification, name) = crate::scopes::qualification(name);
         let source = self.source.clone();
         let fail = || -> ExecutionError {
             Diagnostic::at(
