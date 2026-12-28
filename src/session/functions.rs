@@ -159,7 +159,7 @@ impl Evaluator<'_> {
                 ),
                 (
                     "List",
-                    Type::Tuple(vec![list.clone(), list.clone()]),
+                    Type::Tuple(vec![list.clone(), list.clone()].into()),
                     vec![list],
                     NativeBinding::CollectionSplit,
                 ),
@@ -987,9 +987,9 @@ impl Evaluator<'_> {
             );
             renamed.insert(
                 name.clone(),
-                Type::Parameter(fresh.clone(), Shared::from(bound.clone())),
+                Type::Parameter(fresh.clone().into(), Shared::from(bound.clone())),
             );
-            restore_parameters.insert(fresh, Type::Parameter(name, Shared::from(bound)));
+            restore_parameters.insert(fresh, Type::Parameter(name.into(), Shared::from(bound)));
         }
         if !renamed.is_empty()
             || arguments
@@ -1098,7 +1098,7 @@ impl Evaluator<'_> {
             return crate::reification::from_parts(args[0].value.clone(), args[1].value.clone())
                 .map(|value| TypedValue {
                     value,
-                    ty: Type::Applied("type".into(), vec![Type::Value]),
+                    ty: Type::Applied("type".into(), vec![Type::Value].into()),
                 })
                 .map_err(|message| self.semantic(message, span));
         }

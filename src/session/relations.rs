@@ -250,7 +250,7 @@ impl Evaluator<'_> {
         let fields = |ty: &Type| -> Result<Vec<Type>, ExecutionError> {
             match ty.unlabel() {
                 Type::Void => Ok(vec![]),
-                Type::Tuple(fields) if fields.len() == 2 => Ok(fields.clone()),
+                Type::Tuple(fields) if fields.len() == 2 => Ok(fields.to_vec()),
                 Type::Tuple(_) => {
                     Err(self.error(span, "Arity", "Relation composition requires two fields."))
                 }
@@ -281,7 +281,7 @@ impl Evaluator<'_> {
         let element = Shared::from(if af.is_empty() || bf.is_empty() {
             Type::Void
         } else {
-            Type::Tuple(vec![af[0].clone(), bf[1].clone()])
+            Type::Tuple(vec![af[0].clone(), bf[1].clone()].into())
         });
         Ok(TypedValue {
             value: if set {
@@ -356,7 +356,7 @@ impl Evaluator<'_> {
         };
         let mut types = fields(at, a.is_empty());
         types.extend(fields(bt, b.is_empty()));
-        let element = Shared::from(Type::Tuple(types));
+        let element = Shared::from(Type::Tuple(types.into()));
         let mut rows = Vec::new();
         for x in a {
             for y in b {
@@ -411,10 +411,9 @@ impl Evaluator<'_> {
                     values.push(Value::Tuple(vec![x.clone(), y.clone()].into()));
                 }
             }
-            let element = Shared::from(Type::Tuple(vec![
-                at.unlabel().clone(),
-                bt.unlabel().clone(),
-            ]));
+            let element = Shared::from(Type::Tuple(
+                vec![at.unlabel().clone(), bt.unlabel().clone()].into(),
+            ));
             Ok(TypedValue {
                 value: if is_set {
                     Value::Set(values.into())
@@ -704,7 +703,7 @@ impl Evaluator<'_> {
             let element = if tail.len() == 1 {
                 tail[0].clone()
             } else {
-                Type::Tuple(tail)
+                Type::Tuple(tail.into())
             };
             result.ty = if is_set {
                 Type::Set(Shared::from(element))

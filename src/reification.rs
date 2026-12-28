@@ -124,7 +124,7 @@ impl Builder<'_> {
                 symbol("map", vec![key, value])
             }
             Tuple(ts) => {
-                let types = tuple_type(ts.clone());
+                let types = tuple_type(ts.to_vec());
                 match types {
                     Type::Void => symbol("void", vec![]),
                     Type::Tuple(ts) => symbol("tuple", vec![self.symbols(&ts)?]),
@@ -132,7 +132,7 @@ impl Builder<'_> {
                 }
             }
             Function(result, parameters) => {
-                let Type::Tuple(parameters) = tuple_type(parameters.clone()) else {
+                let Type::Tuple(parameters) = tuple_type(parameters.to_vec()) else {
                     return Err(INVALID);
                 };
                 symbol(
@@ -408,7 +408,7 @@ fn validate(value: &Value, ty: &Type, schemas: &Datatypes) -> Result<(), &'stati
 pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
     if let Ok(symbol) = crate::grammar_values::SyntaxType::from_symbol(value) {
         if !matches!(symbol, crate::grammar_values::SyntaxType::Parameter(_)) {
-            return Ok(Type::Syntax(symbol));
+            return Ok(Type::Syntax(symbol.into()));
         }
     }
     let Value::Data {
@@ -492,9 +492,9 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
             Type::Map(Shared::from(key), Shared::from(value))
         }
         ("tuple", [xs]) => tuple_type(types(xs)?),
-        ("reified", xs) => Type::Applied("type".into(), vec![unary(xs)?]),
+        ("reified", xs) => Type::Applied("type".into(), vec![unary(xs)?].into()),
         ("parameter", [Value::String(name), bound]) => {
-            Type::Parameter(name.clone(), Shared::from(symbol_type(bound)?))
+            Type::Parameter(name.clone().into(), Shared::from(symbol_type(bound)?))
         }
         ("adt", [Value::String(name), parameters]) => {
             // ADT parameters retain void. An empty constructor can bind &T to void.
@@ -508,7 +508,7 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
             if args.is_empty() {
                 Type::Named(name.clone().into())
             } else {
-                Type::Applied(name.clone().into(), args)
+                Type::Applied(name.clone().into(), args.into())
             }
         }
         ("func", [result, parameters, Value::List(keywords)]) if keywords.is_empty() => {
@@ -529,7 +529,7 @@ pub(crate) fn tuple_type(mut fields: Vec<Type>) -> Type {
     if !fields.iter().all(|t| matches!(t, Type::Label(_, _))) {
         fields = fields.into_iter().map(|t| t.unlabel().clone()).collect();
     }
-    Type::Tuple(fields)
+    Type::Tuple(fields.into())
 }
 
 /// Return the pinned built-in declarations and their required dependencies.
@@ -1058,7 +1058,7 @@ mod tests {
                             positional: vec![(
                                 Type::List(Shared::from(Type::Applied(
                                     "Tree".into(),
-                                    vec![parameter()],
+                                    vec![parameter()].into(),
                                 ))),
                                 "children".into(),
                             )],
@@ -1085,7 +1085,7 @@ mod tests {
         ] {
             let value = reify(&ty, &Datatypes::new()).unwrap();
             assert_eq!(value.display(), expected);
-            assert_eq!(value.ty(), Type::Applied("type".into(), vec![ty]));
+            assert_eq!(value.ty(), Type::Applied("type".into(), vec![ty].into()));
             let (s, d) = parts(&value);
             assert!(from_parts(s.clone(), d.clone())
                 .unwrap()
@@ -1095,17 +1095,20 @@ mod tests {
     }
     #[test]
     fn collections_labels_reified_and_function_symbols_round_trip() {
-        let tuple = Type::Tuple(vec![
-            Type::Label(Shared::from(Type::Int), "key".into()),
-            Type::Label(Shared::from(Type::Str), "text".into()),
-        ]);
+        let tuple = Type::Tuple(
+            vec![
+                Type::Label(Shared::from(Type::Int), "key".into()),
+                Type::Label(Shared::from(Type::Str), "text".into()),
+            ]
+            .into(),
+        );
         let types = [
             Type::List(Shared::from(tuple.clone())),
             Type::Set(Shared::from(tuple.clone())),
             Type::Map(Shared::from(Type::Int), Shared::from(tuple.clone())),
             tuple,
-            Type::Applied("type".into(), vec![Type::Int]),
-            Type::Function(Shared::from(Type::Bool), vec![Type::Int, Type::Str]),
+            Type::Applied("type".into(), vec![Type::Int].into()),
+            Type::Function(Shared::from(Type::Bool), vec![Type::Int, Type::Str].into()),
             parameter(),
         ];
         for ty in types {
@@ -1118,7 +1121,7 @@ mod tests {
         }
         assert_eq!(
             reify(
-                &Type::Function(Shared::from(Type::Int), vec![Type::Str]),
+                &Type::Function(Shared::from(Type::Int), vec![Type::Str].into()),
                 &Datatypes::new()
             )
             .unwrap()
@@ -1128,7 +1131,7 @@ mod tests {
     }
     #[test]
     fn recursive_generic_definitions_keep_open_fields() {
-        let ty = Type::Applied("Tree".into(), vec![Type::Int]);
+        let ty = Type::Applied("Tree".into(), vec![Type::Int].into());
         let value = reify(&ty, &tree()).unwrap();
         let (s, d) = parts(&value);
         assert_eq!(s.display(), "adt(\"Tree\",[int()])");
@@ -1237,7 +1240,7 @@ mod tests {
                 span: crate::Span { start: 0, end: 0 },
             });
         let value = reify(
-            &Type::Applied("Tree".into(), vec![Type::Int]),
+            &Type::Applied("Tree".into(), vec![Type::Int].into()),
             &declarations,
         )
         .unwrap();
@@ -1256,7 +1259,7 @@ mod tests {
         second.name = "other".into();
         leaf.keywords.push(second);
         reify(
-            &Type::Applied("Tree".into(), vec![Type::Int]),
+            &Type::Applied("Tree".into(), vec![Type::Int].into()),
             &declarations,
         )
         .unwrap();
@@ -1308,20 +1311,18 @@ mod tests {
         .is_err());
         assert!(reify(&Type::Overloaded(vec![].into()), &Datatypes::new()).is_err());
         assert!(reify(&Type::Named("Alias".into()), &Datatypes::new()).is_err());
-        assert!(reify(&Type::Applied("Tree".into(), vec![]), &tree()).is_err());
-        assert!(reify(&Type::Applied("type".into(), vec![]), schemas()).is_err());
+        assert!(reify(&Type::Applied("Tree".into(), vec![].into()), &tree()).is_err());
+        assert!(reify(&Type::Applied("type".into(), vec![].into()), schemas()).is_err());
     }
     #[test]
     fn tuple_bottom_and_partial_labels_follow_type_factory() {
-        let ty = Type::Tuple(vec![Type::Int, Type::Void]);
+        let ty = Type::Tuple(vec![Type::Int, Type::Void].into());
         assert_eq!(
             reify(&ty, &Datatypes::new()).unwrap().display(),
             "type(void(),())"
         );
-        let partial = Type::Tuple(vec![
-            Type::Label(Shared::from(Type::Int), "x".into()),
-            Type::Str,
-        ]);
+        let partial =
+            Type::Tuple(vec![Type::Label(Shared::from(Type::Int), "x".into()), Type::Str].into());
         assert_eq!(
             reify(&partial, &Datatypes::new()).unwrap().display(),
             "type(tuple([int(),str()]),())"
@@ -1339,17 +1340,21 @@ mod tests {
         );
         assert_eq!(
             symbol_type(&adt).unwrap(),
-            Type::Applied("Tree".into(), vec![Type::Void])
+            Type::Applied("Tree".into(), vec![Type::Void].into())
         );
         assert!(reify(
-            &Type::Function(Shared::from(Type::Int), vec![Type::Void]),
+            &Type::Function(Shared::from(Type::Int), vec![Type::Void].into()),
             &Datatypes::new()
         )
         .is_err());
     }
     #[test]
     fn maps_and_alternative_sets_use_structural_equality_without_order() {
-        let value = reify(&Type::Applied("Tree".into(), vec![Type::Int]), &tree()).unwrap();
+        let value = reify(
+            &Type::Applied("Tree".into(), vec![Type::Int].into()),
+            &tree(),
+        )
+        .unwrap();
         let mut reordered = value.clone();
         let Value::Data { fields, .. } = &mut reordered else {
             panic!()

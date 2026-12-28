@@ -498,13 +498,16 @@ impl Evaluator<'_> {
                     .find(|ty| matches!(ty, SyntaxType::Layouts(_)))
                     .cloned()
                     .unwrap_or(SyntaxType::Layouts("$default$".into()));
-                let inner = declared_symbol(inner, &environment.types);
-                let separator = declared_symbol(separator, &environment.types);
-                return Ok(Type::Syntax(SyntaxType::Separated(
-                    Box::new(inner),
-                    vec![layout.clone(), separator, layout],
-                    op == "$syntax-seps+",
-                )));
+                let inner = declared_symbol(inner.into_owned(), &environment.types);
+                let separator = declared_symbol(separator.into_owned(), &environment.types);
+                return Ok(Type::Syntax(
+                    SyntaxType::Separated(
+                        Box::new(inner),
+                        vec![layout.clone(), separator, layout],
+                        op == "$syntax-seps+",
+                    )
+                    .into(),
+                ));
             }
             if let Some(suffix) = op.strip_prefix("$syntax") {
                 if let [inner] = args.as_slice() {
@@ -514,7 +517,7 @@ impl Evaluator<'_> {
                     return Ok(Type::Syntax(match suffix {
                         "*" | "+" => {
                             let environment = self.concrete_grammar(span)?;
-                            let inner = declared_symbol(inner, &environment.types);
+                            let inner = declared_symbol(inner.into_owned(), &environment.types);
                             if matches!(inner, SyntaxType::Sort(_)) {
                                 let layout = environment
                                     .types
@@ -523,11 +526,12 @@ impl Evaluator<'_> {
                                     .cloned()
                                     .unwrap_or(SyntaxType::Layouts("$default$".into()));
                                 SyntaxType::Separated(Box::new(inner), vec![layout], suffix == "+")
+                                    .into()
                             } else {
-                                SyntaxType::Iter(Box::new(inner), suffix == "+")
+                                SyntaxType::Iter(Box::new(inner), suffix == "+").into()
                             }
                         }
-                        "?" => SyntaxType::Optional(Box::new(inner)),
+                        "?" => SyntaxType::Optional(Box::new(inner.into_owned())).into(),
                         _ => {
                             return Err(self.error(
                                 span,
@@ -563,12 +567,12 @@ impl Evaluator<'_> {
                         let Type::Syntax(symbol) = self.concrete_type(arg, span)? else {
                             unreachable!()
                         };
-                        Ok(symbol)
+                        Ok(symbol.into_owned())
                     })
                     .collect::<Result<Vec<_>, ExecutionError>>()?;
-                return Ok(Type::Syntax(SyntaxType::Parameterized(
-                    base, arguments, lexical,
-                )));
+                return Ok(Type::Syntax(
+                    SyntaxType::Parameterized(base, arguments, lexical).into(),
+                ));
             }
         }
         let ty = self.resolve_type(ty, span)?;

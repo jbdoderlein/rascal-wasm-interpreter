@@ -1357,7 +1357,7 @@ impl Session {
                                 ty: if schema.parameters.is_empty() {
                                     Type::Named(name.into())
                                 } else {
-                                    Type::Applied(name.into(), schema.parameters)
+                                    Type::Applied(name.into(), schema.parameters.into())
                                 },
                             }
                             .into(),
@@ -1374,7 +1374,7 @@ impl Session {
                                     } else {
                                         Type::Applied(
                                             name.clone().into(),
-                                            schema.parameters.clone(),
+                                            schema.parameters.clone().into(),
                                         )
                                     },
                                 }
@@ -1399,7 +1399,7 @@ impl Session {
                             ty: if parameters.is_empty() {
                                 Type::Named(identity.into())
                             } else {
-                                Type::Applied(identity.into(), parameters.clone())
+                                Type::Applied(identity.into(), parameters.clone().into())
                             },
                         }
                         .into(),
@@ -1689,9 +1689,9 @@ impl Session {
                         format!("{name}::{local}").into(),
                         Alias {
                             parameters: vec![],
-                            ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
-                                local.to_string(),
-                            )),
+                            ty: Type::Syntax(
+                                crate::grammar_values::SyntaxType::Sort(local.to_string()).into(),
+                            ),
                         }
                         .into(),
                     );
@@ -1703,7 +1703,7 @@ impl Session {
                             ty: if schema.parameters.is_empty() {
                                 Type::Named(*local)
                             } else {
-                                Type::Applied(*local, schema.parameters.clone())
+                                Type::Applied(*local, schema.parameters.clone().into())
                             },
                         }
                         .into(),

@@ -1247,11 +1247,12 @@ impl Evaluator<'_> {
                 arguments,
                 ..
             } if datatype == "type" => match arguments.as_slice() {
-                [Type::Syntax(CharClass(ranges))]
-                    if !ranges.iter().any(|(start, _)| *start == '\0') =>
-                {
-                    (ranges.as_slice(), true)
-                }
+                [Type::Syntax(symbol)] => match &**symbol {
+                    CharClass(ranges) if !ranges.iter().any(|(start, _)| *start == '\0') => {
+                        (ranges.as_slice(), true)
+                    }
+                    _ => return Err(fail()),
+                },
                 _ => return Err(fail()),
             },
             _ => return Err(fail()),

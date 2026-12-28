@@ -326,7 +326,7 @@ impl<'e> Evaluator<'e> {
                 if schema.parameters.is_empty() {
                     Type::Named(name.clone().into())
                 } else {
-                    Type::Applied(name.clone().into(), schema.parameters.clone())
+                    Type::Applied(name.clone().into(), schema.parameters.clone().into())
                 }
             })
             .collect()
@@ -632,7 +632,7 @@ impl<'e> Evaluator<'e> {
                     result.push(p);
                     types.push(t);
                 }
-                (R::Tuple(result), Type::Tuple(types))
+                (R::Tuple(result), Type::Tuple(types.into()))
             }
             PatternKind::List(children) | PatternKind::Set(children) => {
                 let set = matches!(pattern.kind, PatternKind::Set(_));

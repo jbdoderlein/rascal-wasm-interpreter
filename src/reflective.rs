@@ -57,9 +57,9 @@ impl Reflective {
             Self::CompiledMode => result == &Type::Bool && parameters.is_empty(),
             Self::ParseModule => {
                 result
-                    == &Type::Syntax(SyntaxType::Start(Box::new(SyntaxType::Sort(
-                        "Module".into(),
-                    ))))
+                    == &Type::Syntax(
+                        SyntaxType::Start(Box::new(SyntaxType::Sort("Module".into()))).into(),
+                    )
                     && parameters == [Type::Loc]
             }
             Self::EvalCommands => {

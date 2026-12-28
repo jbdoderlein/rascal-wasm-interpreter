@@ -139,7 +139,7 @@ pub(crate) fn match_dynamic_type(
             while !used.insert(fresh.clone()) {
                 fresh.push(':');
             }
-            renamings.insert(name, Type::Parameter(fresh, Shared::from(bound)));
+            renamings.insert(name, Type::Parameter(fresh.into(), Shared::from(bound)));
         }
         actual = substitute(&actual, &renamings);
     }
@@ -324,7 +324,7 @@ mod tests {
         List(Shared::from(ty))
     }
     fn function(result: Type, args: Vec<Type>) -> Type {
-        Function(Shared::from(result), args)
+        Function(Shared::from(result), args.into())
     }
     fn label(ty: Type, name: &str) -> Type {
         Label(Shared::from(ty), name.into())
@@ -334,11 +334,11 @@ mod tests {
     fn map_and_tuple_binding_preserves_actual_field_types() {
         let formal = Map(
             Shared::from(parameter("K")),
-            Shared::from(Tuple(vec![label(parameter("T"), "formal")])),
+            Shared::from(Tuple(vec![label(parameter("T"), "formal")].into())),
         );
         let actual = Map(
             Shared::from(Str),
-            Shared::from(Tuple(vec![label(list(Int), "actual")])),
+            Shared::from(Tuple(vec![label(list(Int), "actual")].into())),
         );
         let mut bindings = crate::VecMap::new();
         assert!(match_type(&formal, &actual, &mut bindings));
@@ -350,7 +350,7 @@ mod tests {
             substitute(&formal, &bindings),
             Map(
                 Shared::from(Str),
-                Shared::from(Tuple(vec![label(list(Int), "formal")]))
+                Shared::from(Tuple(vec![label(list(Int), "formal")].into()))
             )
         );
     }
@@ -359,8 +359,8 @@ mod tests {
     fn repeated_parameter_uses_lub_in_nested_collections() {
         let mut bindings = crate::VecMap::new();
         assert!(match_type(
-            &Tuple(vec![parameter("T"), list(parameter("T"))]),
-            &Tuple(vec![Int, list(Str)]),
+            &Tuple(vec![parameter("T"), list(parameter("T"))].into()),
+            &Tuple(vec![Int, list(Str)].into()),
             &mut bindings
         ));
         assert_eq!(bindings["T"], Value);
@@ -404,7 +404,7 @@ mod tests {
                 parameter("R"),
                 vec![function(
                     list(parameter("T")),
-                    vec![Tuple(vec![label(parameter("T"), "item")])],
+                    vec![Tuple(vec![label(parameter("T"), "item")].into())],
                 )],
             )]
             .into(),
@@ -413,7 +413,10 @@ mod tests {
         let expected = Overloaded(
             vec![function(
                 Bool,
-                vec![function(list(Int), vec![Tuple(vec![label(Int, "item")])])],
+                vec![function(
+                    list(Int),
+                    vec![Tuple(vec![label(Int, "item")].into())],
+                )],
             )]
             .into(),
         );
@@ -443,26 +446,26 @@ mod tests {
 
     #[test]
     fn applied_adt_binding_checks_identity_and_arity() {
-        let formal = Applied("Maybe".into(), vec![parameter("T")]);
+        let formal = Applied("Maybe".into(), vec![parameter("T")].into());
         let mut bindings = crate::VecMap::new();
         assert!(match_type(
             &formal,
-            &Applied("Maybe".into(), vec![list(Int)]),
+            &Applied("Maybe".into(), vec![list(Int)].into()),
             &mut bindings
         ));
         assert_eq!(bindings["T"], list(Int));
         assert_eq!(
             substitute(&formal, &bindings),
-            Applied("Maybe".into(), vec![list(Int)])
+            Applied("Maybe".into(), vec![list(Int)].into())
         );
         assert!(!match_type(
             &formal,
-            &Applied("Other".into(), vec![Int]),
+            &Applied("Other".into(), vec![Int].into()),
             &mut bindings
         ));
         assert!(!match_type(
             &formal,
-            &Applied("Maybe".into(), vec![]),
+            &Applied("Maybe".into(), vec![].into()),
             &mut bindings
         ));
     }

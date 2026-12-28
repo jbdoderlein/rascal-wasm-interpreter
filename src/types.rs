@@ -76,14 +76,13 @@ impl Type {
             return b.clone();
         }
         match (a, b) {
-            (
-                Self::Syntax(crate::grammar_values::SyntaxType::CharClass(a)),
-                Self::Syntax(crate::grammar_values::SyntaxType::CharClass(b)),
-            ) => Self::Syntax(crate::grammar_values::SyntaxType::CharClass(
-                crate::grammar_module::normalize_class(a.iter().chain(b).copied().collect()),
-            )),
             (Self::Syntax(a), Self::Syntax(b)) => {
-                if a.is_subtype_of(b) {
+                use crate::grammar_values::SyntaxType::CharClass;
+                if let (CharClass(a), CharClass(b)) = (&**a, &**b) {
+                    let ranges = a.iter().chain(b).copied().collect();
+                    let ranges = crate::grammar_module::normalize_class(ranges);
+                    Self::Syntax(CharClass(ranges).into())
+                } else if a.is_subtype_of(b) {
                     Self::Syntax(b.clone())
                 } else if b.is_subtype_of(a) {
                     Self::Syntax(a.clone())
@@ -123,7 +122,8 @@ impl Type {
                     join_fields(
                         &bp.iter().collect::<Vec<_>>(),
                         &ap.iter().collect::<Vec<_>>(),
-                    ),
+                    )
+                    .into(),
                 )
             }
             // vallang double dispatch reverses the recursive operands.
@@ -145,10 +145,9 @@ impl Type {
                     Shared::from(fields[1].clone()),
                 )
             }
-            (Self::Tuple(a), Self::Tuple(b)) if a.len() == b.len() => Self::Tuple(join_fields(
-                &a.iter().collect::<Vec<_>>(),
-                &b.iter().collect::<Vec<_>>(),
-            )),
+            (Self::Tuple(a), Self::Tuple(b)) if a.len() == b.len() => Self::Tuple(
+                join_fields(&a.iter().collect::<Vec<_>>(), &b.iter().collect::<Vec<_>>()).into(),
+            ),
             (Self::Function(ar, ap), Self::Function(br, bp)) if ap.len() == bp.len() => {
                 // vallang 1.1.1 FunctionType.lubWithFunction joins both parts.
                 // Double dispatch reverses the return and parameter tuple operands.
@@ -157,7 +156,8 @@ impl Type {
                     join_fields(
                         &bp.iter().collect::<Vec<_>>(),
                         &ap.iter().collect::<Vec<_>>(),
-                    ),
+                    )
+                    .into(),
                 )
             }
             // vallang AbstractDataType.lubWithAbstractData and NodeType.
@@ -229,7 +229,8 @@ impl Type {
                     join_fields(
                         &ap.iter().collect::<Vec<_>>(),
                         &bp.iter().collect::<Vec<_>>(),
-                    ),
+                    )
+                    .into(),
                 )
             }
             (Self::Syntax(_), _) | (_, Self::Syntax(_)) => {
@@ -339,7 +340,7 @@ fn glb_fields(a: &[&Type], b: &[&Type]) -> Type {
             None => ty,
         });
     }
-    Type::Tuple(fields)
+    Type::Tuple(fields.into())
 }
 
 fn join_fields(a: &[&Type], b: &[&Type]) -> Vec<Type> {
@@ -384,7 +385,7 @@ mod tests {
     }
 
     fn function(result: Type, parameters: Vec<Type>) -> Type {
-        Function(Shared::from(result), parameters)
+        Function(Shared::from(result), parameters.into())
     }
 
     fn samples() -> Vec<Type> {
@@ -405,11 +406,11 @@ mod tests {
             map(Void, Void),
             map(Int, Str),
             map(Value, Value),
-            Tuple(vec![]),
-            Tuple(vec![Int]),
-            Tuple(vec![Value]),
-            Tuple(vec![label(Int, "x")]),
-            Tuple(vec![label(Value, "y")]),
+            Tuple(vec![].into()),
+            Tuple(vec![Int].into()),
+            Tuple(vec![Value].into()),
+            Tuple(vec![label(Int, "x")].into()),
+            Tuple(vec![label(Value, "y")].into()),
             function(Int, vec![Value]),
             function(Value, vec![Int]),
             function(Bool, vec![Str]),
@@ -471,13 +472,13 @@ mod tests {
 
     #[test]
     fn tuple_subtyping_ignores_names_but_checks_arity_and_fields() {
-        let a = Tuple(vec![label(Int, "x"), label(Str, "y")]);
-        let b = Tuple(vec![label(Int, "other"), Str]);
+        let a = Tuple(vec![label(Int, "x"), label(Str, "y")].into());
+        let b = Tuple(vec![label(Int, "other"), Str].into());
         assert!(a.is_subtype_of(&b));
         assert!(b.is_subtype_of(&a));
-        assert!(a.is_subtype_of(&Tuple(vec![Value, Value])));
-        assert!(!a.is_subtype_of(&Tuple(vec![Int])));
-        assert!(!a.is_subtype_of(&Tuple(vec![Bool, Str])));
+        assert!(a.is_subtype_of(&Tuple(vec![Value, Value].into())));
+        assert!(!a.is_subtype_of(&Tuple(vec![Int].into())));
+        assert!(!a.is_subtype_of(&Tuple(vec![Bool, Str].into())));
     }
 
     #[test]
@@ -547,9 +548,9 @@ mod tests {
 
     #[test]
     fn applied_types_join_parameters_and_preserve_nominal_identity() {
-        let a = Applied("Maybe".into(), vec![Int]);
-        let b = Applied("Maybe".into(), vec![Bool]);
-        let wide = Applied("Maybe".into(), vec![Value]);
+        let a = Applied("Maybe".into(), vec![Int].into());
+        let b = Applied("Maybe".into(), vec![Bool].into());
+        let wide = Applied("Maybe".into(), vec![Value].into());
         assert!(a.is_subtype_of(&wide));
         assert!(!wide.is_subtype_of(&a));
         assert_eq!(a.lub(&b), wide);
@@ -558,13 +559,16 @@ mod tests {
         assert!(a.is_subtype_of(&Node));
         assert!(Node.intersects(&a));
         assert_eq!(a.lub(&Node), Node);
-        let other = Applied("Other".into(), vec![Int]);
+        let other = Applied("Other".into(), vec![Int].into());
         assert!(!a.is_subtype_of(&other));
         assert!(!a.intersects(&other));
         assert_eq!(a.lub(&other), Node);
-        assert!(!a.is_subtype_of(&Applied("Maybe".into(), vec![])));
-        let named = Applied("Maybe".into(), vec![Tuple(vec![label(Int, "x")])]);
-        let unnamed = Applied("Maybe".into(), vec![Tuple(vec![Int])]);
+        assert!(!a.is_subtype_of(&Applied("Maybe".into(), vec![].into())));
+        let named = Applied(
+            "Maybe".into(),
+            vec![Tuple(vec![label(Int, "x")].into())].into(),
+        );
+        let unnamed = Applied("Maybe".into(), vec![Tuple(vec![Int].into())].into());
         assert_eq!(named.lub(&unnamed), unnamed);
         assert_eq!(unnamed.lub(&named), named);
     }
@@ -592,33 +596,39 @@ mod tests {
             map(Value, list(Str))
         );
         assert_eq!(
-            Tuple(vec![Int, Str]).lub(&Tuple(vec![Bool, Str])),
-            Tuple(vec![Value, Str])
+            Tuple(vec![Int, Str].into()).lub(&Tuple(vec![Bool, Str].into())),
+            Tuple(vec![Value, Str].into())
         );
-        assert_eq!(Tuple(vec![Int]).lub(&Tuple(vec![Int, Str])), Value);
+        assert_eq!(
+            Tuple(vec![Int].into()).lub(&Tuple(vec![Int, Str].into())),
+            Value
+        );
         assert_eq!(list(Int).lub(&set(Int)), Value);
     }
 
     #[test]
     fn tuple_lub_keeps_identical_names_and_removes_all_names_on_conflict() {
-        let a = Tuple(vec![label(Int, "x"), label(Str, "y")]);
-        let b = Tuple(vec![label(Bool, "x"), label(Str, "y")]);
-        let c = Tuple(vec![label(Bool, "x"), label(Str, "z")]);
-        assert_eq!(a.lub(&b), Tuple(vec![label(Value, "x"), label(Str, "y")]));
-        assert_eq!(a.lub(&c), Tuple(vec![Value, Str]));
-        assert_eq!(c.lub(&a), Tuple(vec![Value, Str]));
+        let a = Tuple(vec![label(Int, "x"), label(Str, "y")].into());
+        let b = Tuple(vec![label(Bool, "x"), label(Str, "y")].into());
+        let c = Tuple(vec![label(Bool, "x"), label(Str, "z")].into());
+        assert_eq!(
+            a.lub(&b),
+            Tuple(vec![label(Value, "x"), label(Str, "y")].into())
+        );
+        assert_eq!(a.lub(&c), Tuple(vec![Value, Str].into()));
+        assert_eq!(c.lub(&a), Tuple(vec![Value, Str].into()));
     }
 
     #[test]
     fn mixed_tuple_names_follow_pinned_double_dispatch() {
         // JVM probe: named/unnamed yields tuple[int,str].
         // The reverse order yields tuple[int x,str y].
-        let named = Tuple(vec![label(Int, "x"), label(Str, "y")]);
-        let unnamed = Tuple(vec![Int, Str]);
+        let named = Tuple(vec![label(Int, "x"), label(Str, "y")].into());
+        let unnamed = Tuple(vec![Int, Str].into());
         assert_eq!(named.lub(&unnamed), unnamed);
         assert_eq!(unnamed.lub(&named), named);
-        let nested_named = Tuple(vec![named.clone()]);
-        let nested_unnamed = Tuple(vec![unnamed.clone()]);
+        let nested_named = Tuple(vec![named.clone()].into());
+        let nested_unnamed = Tuple(vec![unnamed.clone()].into());
         assert_eq!(nested_named.lub(&nested_unnamed), nested_named);
         assert_eq!(nested_unnamed.lub(&nested_named), nested_unnamed);
         assert_eq!(
@@ -661,9 +671,9 @@ mod tests {
             function(Int, vec![map(Value, Str)])
         );
         assert_eq!(
-            function(Int, vec![Tuple(vec![Int, Str])])
-                .lub(&function(Int, vec![Tuple(vec![Bool, Str])])),
-            function(Int, vec![Tuple(vec![Value, Str])])
+            function(Int, vec![Tuple(vec![Int, Str].into())])
+                .lub(&function(Int, vec![Tuple(vec![Bool, Str].into())])),
+            function(Int, vec![Tuple(vec![Value, Str].into())])
         );
         assert_eq!(function(Int, vec![]).lub(&function(Int, vec![Int])), Value);
         let a = function(Int, vec![function(Int, vec![Int])]);
@@ -696,7 +706,7 @@ mod signature_tests {
 
     #[test]
     fn intermediate_bottom_signature_keeps_exact_type_equality() {
-        let args = vec![Type::Tuple(vec![Type::Void])];
+        let args = vec![Type::Tuple(vec![Type::Void].into())];
         assert!(Type::function_is_subtype(
             &Type::Void,
             &args,
@@ -708,7 +718,7 @@ mod signature_tests {
             &Type::Void,
             &args,
             &Type::Void,
-            &[Type::Tuple(vec![Type::Int])]
+            &[Type::Tuple(vec![Type::Int].into())]
         ));
     }
 }

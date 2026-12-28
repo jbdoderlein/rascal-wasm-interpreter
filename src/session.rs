@@ -2939,7 +2939,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         let map_fields = if let Type::Map(key, value) = receiver_value.ty.unlabel() {
-            Some(Type::Tuple(vec![(**key).clone(), (**value).clone()]))
+            Some(Type::Tuple(vec![(**key).clone(), (**value).clone()].into()))
         } else {
             None
         };

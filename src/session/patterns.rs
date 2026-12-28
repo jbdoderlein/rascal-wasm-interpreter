@@ -346,7 +346,7 @@ impl Matcher {
                                 *name,
                                 TypedValue {
                                     value,
-                                    ty: Type::Syntax(symbol.clone()),
+                                    ty: Type::Syntax(symbol.clone().into()),
                                 },
                             );
                         }
@@ -1917,11 +1917,12 @@ mod tests {
 
     #[test]
     fn structural_children_discard_static_labels() {
-        let labelled = Type::Tuple(vec![Type::Label(Shared::from(Type::Int), "field".into())]);
+        let labelled =
+            Type::Tuple(vec![Type::Label(Shared::from(Type::Int), "field".into())].into());
         let value = Value::Tuple(vec![int(1)].into());
         let subject = TypedValue {
             value: Value::Tuple(vec![value.clone()].into()),
-            ty: Type::Tuple(vec![labelled.clone()]),
+            ty: Type::Tuple(vec![labelled.clone()].into()),
         };
         let result = Matcher::new(p(ResolvedPatternKind::Tuple(vec![bind("x")])), subject)
             .next(&|| false, &no_lookup, &mut no_field)
