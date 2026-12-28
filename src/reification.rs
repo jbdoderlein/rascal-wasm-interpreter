@@ -494,7 +494,7 @@ pub(crate) fn symbol_type(value: &Value) -> Result<Type, &'static str> {
         ("tuple", [xs]) => tuple_type(types(xs)?),
         ("reified", xs) => Type::Applied("type".into(), vec![unary(xs)?].into()),
         ("parameter", [Value::String(name), bound]) => {
-            Type::Parameter(name.clone().into(), Shared::from(symbol_type(bound)?))
+            Type::Parameter(name.clone(), Shared::from(symbol_type(bound)?))
         }
         ("adt", [Value::String(name), parameters]) => {
             // ADT parameters retain void. An empty constructor can bind &T to void.

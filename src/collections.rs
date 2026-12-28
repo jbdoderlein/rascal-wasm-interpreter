@@ -1026,4 +1026,31 @@ mod tests {
         );
         same(original, list(&[0, 1, 2]));
     }
+    #[test]
+    fn a_sum_changes_only_an_operand_that_no_other_value_uses() {
+        let many: Vec<_> = (0..100).collect();
+        let pairs: Vec<_> = many.iter().map(|n| (*n, *n)).collect();
+        for (left, original, right) in [
+            (list(&many), list(&many), list(&[7, 100])),
+            (set(&many), set(&many), set(&[7, 100])),
+            (map(&pairs), map(&pairs), map(&[(7, 0), (100, 100)])),
+        ] {
+            // Make the index and the hash before the change.
+            crate::entries::hash_of(&left);
+            let copied = operation("+", &left, &right);
+            same(left.clone(), original);
+            let moved = binary("+", left, &right, &|| false).unwrap();
+            assert_eq!(
+                crate::entries::hash_of(&copied),
+                crate::entries::hash_of(&moved)
+            );
+            same(copied, moved);
+        }
+        let sum = operation("+", &set(&many), &set(&[7, 100]));
+        same(sum, set(&(0..101).collect::<Vec<_>>()));
+        for (empty, full) in [(list(&[]), list(&many)), (set(&[]), set(&many))] {
+            same(operation("+", &empty, &full), full.clone());
+            same(operation("+", &full, &empty), full.clone());
+        }
+    }
 }

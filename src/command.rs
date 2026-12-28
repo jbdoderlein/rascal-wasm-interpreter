@@ -3615,8 +3615,8 @@ impl Reader<'_> {
                 Type::Applied("$syntax-alt".into(), types.into())
             }
             "named" => Type::Named(self.module_name(c[0]).into()),
-            "parameter" => Type::Parameter(self.name(c[2]).into(), Shared::from(Type::Value)),
-            "bounded" => Type::Parameter(self.name(c[2]).into(), Shared::from(self.ty(c[5]))),
+            "parameter" => Type::Parameter(self.name(c[2]), Shared::from(Type::Value)),
+            "bounded" => Type::Parameter(self.name(c[2]), Shared::from(self.ty(c[5]))),
             "applied" => {
                 let mut arguments = Vec::new();
                 self.types(c[3], &mut arguments);

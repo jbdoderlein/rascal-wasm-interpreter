@@ -139,7 +139,7 @@ pub(crate) fn match_dynamic_type(
             while !used.insert(fresh.clone()) {
                 fresh.push(':');
             }
-            renamings.insert(name, Type::Parameter(fresh.into(), Shared::from(bound)));
+            renamings.insert(name, Type::Parameter(fresh, Shared::from(bound)));
         }
         actual = substitute(&actual, &renamings);
     }
