@@ -503,7 +503,7 @@ impl<'a> Emitter<'a> {
         // `Constants::of` visits the nodes in order.
         let mut order: Vec<_> = (0..self.nodes.len()).collect();
         order.sort_by_key(|at| self.nodes[*at]);
-        let mut code = self.out;
+        let mut code = without_unread_spans(&self.out);
         for (sorted, at) in order.iter().enumerate() {
             code = code.replace(&node_mark(*at), &sorted.to_string());
         }
@@ -4184,6 +4184,81 @@ fn has_value(expression: &Expr) -> bool {
             | ExprKind::Comprehension { .. }
             | ExprKind::Lambda { .. }
     )
+}
+/// Remove each `e.at` whose span another `e.at` or a call replaces before an operation reads it.
+fn without_unread_spans(code: &str) -> String {
+    /// These operations do not read the current span. After an error in one of them, the
+    /// function ends, and its caller sets the span.
+    const SILENT: &[&str] = &[
+        "argument(",
+        "callee(",
+        "compare(\"<",
+        "compare(\"==",
+        "compare(\">",
+        "field(",
+        "has_field(",
+        "initialized(",
+        "introduced(",
+        "is_constructor(",
+        "is_true(",
+        "load(",
+        "operate(\"+",
+        "operate(\"-",
+        "pass(",
+        "required(",
+        "step(",
+        "value_callee(",
+    ];
+    // This code continues after an error.
+    if ["computed(", "e.catch(", "ends("]
+        .iter()
+        .any(|call| code.contains(call))
+    {
+        return code.into();
+    }
+    let is_silent = |line: &str| {
+        let operation = line.split_once("e.").filter(|(before, _)| {
+            before.is_empty() || before.starts_with("let ") && before.ends_with(" = ")
+        });
+        let collects = line.contains(".add(e, ") || line.contains(".splice(e, ");
+        collects
+            || operation.is_some_and(|(_, call)| SILENT.iter().any(|name| call.starts_with(name)))
+            || !["e.", "(e", "break", "continue", "return"]
+                .iter()
+                .any(|part| line.contains(part))
+    };
+    let mut lines: Vec<_> = code.lines().map(Some).collect();
+    let mut last = None;
+    // True: the code after the block follows only the end of the block.
+    let mut blocks = Vec::new();
+    for at in 0..lines.len() {
+        let line = lines[at].unwrap();
+        let closes = line.starts_with('}');
+        let plain = closes && blocks.pop().expect("The code closes an open block.");
+        let silent = if line.ends_with('{') {
+            let block = line == "{" || line.starts_with("let ") && line.ends_with(" = {");
+            blocks.push(block);
+            block || line.starts_with('\'') && line.ends_with(": {")
+        } else if closes {
+            plain && matches!(line, "}" | "};")
+        } else {
+            is_silent(line)
+        };
+        let sets = line.starts_with("e.at(");
+        if sets || line.starts_with("e.invoke") {
+            if let Some(last) = last.take() {
+                lines[last] = None;
+            }
+        }
+        if sets {
+            last = Some(at);
+        } else if !silent {
+            last = None;
+        }
+    }
+    assert!(blocks.is_empty(), "The code closes each block.");
+    let lines = lines.into_iter().flatten();
+    lines.flat_map(|line| [line, "\n"]).collect()
 }
 /// The expression can have more solutions, or sets variables in the current scope.
 fn searches(expression: &Expr) -> bool {
