@@ -990,7 +990,7 @@ impl<'a> Emitter<'a> {
         let found = self.fresh("m");
         self.pattern_names(&parameter.pattern)?;
         self.line(format!(
-            "let mut {found} = e.match_formal({pattern}, &args[{at}])?;"
+            "let mut {found} = Match::new();\ne.match_formal(&mut {found}, {pattern}, &args[{at}])?;"
         ));
         // The bindings of type parameters belong to one solution.
         let generic = binds_type_parameters(&parameter.pattern);
@@ -2186,7 +2186,8 @@ impl<'a> Emitter<'a> {
             self.scoped(|e| {
                 e.pattern_names(pattern)?;
                 e.line(format!(
-                    "let mut {found} = e.match_case({node}, &{value})?;"
+                    "let mut {found} = Match::new();\n\
+                     e.match_case(&mut {found}, {node}, &{value})?;"
                 ));
                 e.solutions(&found, pattern, Place::Current, once, &mut run)
             })?;
@@ -2234,7 +2235,8 @@ impl<'a> Emitter<'a> {
         };
         let found = self.fresh("m");
         self.line(format!(
-            "if let Some(mut {found}) = e.visit_case({visited}, {at})? {{"
+            "let mut {found} = Match::new();\n\
+             if e.visit_case(&mut {found}, {visited}, {at})? {{"
         ));
         let mut run = |e: &mut Self| {
             e.clauses(&case.guard, once, Mode::Shared, &mut |e| {
@@ -2296,7 +2298,8 @@ impl<'a> Emitter<'a> {
                 let node = e.node(Node::Pattern(pattern));
                 let found = e.fresh("m");
                 e.line(format!(
-                    "let mut {found} = e.match_case({node}, &{thrown})?;"
+                    "let mut {found} = Match::new();\n\
+                     e.match_case(&mut {found}, {node}, &{thrown})?;"
                 ));
                 e.solutions(&found, pattern, Place::Fresh, false, &mut |e| {
                     e.solution(ContextKind::Case, None);
@@ -2569,7 +2572,7 @@ impl<'a> Emitter<'a> {
     /// the steps of the matcher.
     fn matcher(&mut self, pattern: &'a Pattern, subject: &'a Expr, search: bool) -> Res<String> {
         let found = self.fresh("m");
-        self.line(format!("let mut {found} = {{"));
+        self.line(format!("let mut {found} = Match::new();\n{{"));
         let subject = self.expr(subject)?;
         self.pattern_names(pattern)?;
         let node = self.node(Node::Pattern(pattern));
@@ -2578,7 +2581,10 @@ impl<'a> Emitter<'a> {
         } else {
             "match_value"
         };
-        self.line(format!("e.{operation}({node}, {})?\n}};", subject.arg()));
+        self.line(format!(
+            "e.{operation}(&mut {found}, {node}, {})?;\n}}",
+            subject.arg()
+        ));
         Ok(found)
     }
     /// The code of a Boolean that tells if a negative match is true.
@@ -2588,21 +2594,13 @@ impl<'a> Emitter<'a> {
         let keys = self.shared_keys(&names);
         self.leak(names.into_iter().map(|(name, _)| name));
         let refuted = self.fresh("refuted");
-        if keys.is_empty() {
-            self.line(format!("let {refuted} = {found}.next(e)?.is_none();"));
-            return Ok(refuted);
+        self.line(format!("let {refuted} = !{found}.next(e)?;"));
+        if !keys.is_empty() {
+            // The evaluator also sets the variables of a pattern that fails.
+            self.need_frame();
+            let keys = keys.join(", ");
+            self.line(format!("e.bind_last(&mut {found}, &[{keys}]);"));
         }
-        // The evaluator also sets the variables of a pattern that fails.
-        self.need_frame();
-        let bound = self.fresh("bound");
-        self.line(format!(
-            "let {bound} = {found}.next(e)?;\nlet {refuted} = {bound}.is_none();\n\
-             if let Some(mut bound) = {bound}.or_else(|| {found}.last()) {{"
-        ));
-        for key in keys {
-            self.line(format!("e.bind(&mut bound, {key});"));
-        }
-        self.line("}");
         Ok(refuted)
     }
     /// The first result of a condition, as a Rust Boolean. `own`: a generator has its own
@@ -2761,35 +2759,38 @@ impl<'a> Emitter<'a> {
         } else {
             "if"
         };
-        self.line(format!("{test} let Some(mut bound) = {found}.next(e)? {{"));
+        self.line(format!("{test} {found}.next(e)? {{"));
         self.scope(place == Place::Fresh, repeats && !once, |e| {
             if let Some(before) = before {
                 e.line(format!("e.restore(&{before});"));
             }
-            e.bind_names(&names, pattern.span.start);
+            e.bind_names(found, &names, pattern.span.start);
             solution(e)
         })?;
         self.line("}");
         if !last.is_empty() {
-            self.line(format!("e.bind_last({found}, &[{}]);", last.join(", ")));
+            self.line(format!(
+                "e.bind_last(&mut {found}, &[{}]);",
+                last.join(", ")
+            ));
         }
         Ok(())
     }
-    /// Declare the variables of a solution. The Rust variable `bound` has their values.
-    fn bind_names(&mut self, names: &[(Ident, Kind)], start: usize) {
+    /// Declare the variables of the solution of a `Match`.
+    fn bind_names(&mut self, found: &str, names: &[(Ident, Kind)], start: usize) {
         for (name, kind) in names {
             let key = self.name(*name);
             if self.shared.contains(name) {
                 self.share(*name, Kind::Any);
                 let key = self.ident(*name);
-                self.line(format!("e.bind(&mut bound, {key});"));
+                self.line(format!("e.bind(&mut {found}, {key});"));
                 continue;
             }
             let kind = self.introduced_kind(start, *kind);
             let code = self.declare(*name, kind, true, false, start);
             self.line(format!(
                 "let mut {code} = {};",
-                kind.unwrap_any(&format!("bound.take({key})"))
+                kind.unwrap_any(&format!("{found}.take({key})"))
             ));
         }
     }
@@ -2918,16 +2919,16 @@ impl<'a> Emitter<'a> {
         collect_names(pattern, &mut names);
         let last = self.shared_keys(&names).join(", ");
         self.line(format!(
-            "let steps = {found}.steps();\nlet Some(mut bound) = {found}.next(e)? else {{\n\
+            "let steps = {found}.steps();\nif !{found}.next(e)? {{\n\
              trailing = {} || {found}.steps() != steps;",
             has_list(pattern)
         ));
         if !last.is_empty() {
-            self.line(format!("e.bind_last({found}, &[{last}]);"));
+            self.line(format!("e.bind_last(&mut {found}, &[{last}]);"));
         }
-        self.line(format!("break;\n}};\n{walk}.matched = true;"));
+        self.line(format!("break;\n}}\n{walk}.matched = true;"));
         let stopped = self.scope(false, true, |e| {
-            e.bind_names(&names, pattern.span.start);
+            e.bind_names(found, &names, pattern.span.start);
             visit(e)
         })?;
         self.line(format!("if {stopped} {{ {walk}.stopped = true; break; }}"));
@@ -2946,60 +2947,72 @@ impl<'a> Emitter<'a> {
         self.line(&check);
         let subject = self.expr(iterable)?;
         let node = self.node(Node::Pattern(pattern));
-        let [items, ty, resolved, item] = ["items", "ty", "p", "x"].map(|name| self.fresh(name));
-        let (accepted, failed) = (self.fresh("accepted"), self.fresh("failed"));
-        self.line(format!(
-            "let ({items}, {ty}, {resolved}) = e.generate({node}, {}, {}, {})?;",
-            subject.arg(),
-            span_code(iterable.span),
-            span_code(span)
-        ));
+        let items = self.generator(&node, &subject, iterable.span, span);
         self.item_scope(scoped.then_some(true), |e| {
-        e.pattern_names(pattern)?;
-        e.line(format!(
-            "let mut {walk} = Walk::default();\n\
-             let (mut {accepted}, mut {failed}) = (false, false);\n\
-             for {item} in {items}.iter() {{\n{check}"
-        ));
-        let shares = e.is_shared(pattern);
-        if let Some(fields) = variables(pattern).filter(|_| !shares) {
-            let parts: Vec<_> = fields.iter().map(|_| e.fresh("q")).collect();
+            e.pattern_names(pattern)?;
+            e.line(format!("let mut {walk} = Walk::default();"));
+            let shares = e.is_shared(pattern);
+            if let Some(fields) = variables(pattern).filter(|_| !shares) {
+                let parts = e.next_item(&items, fields);
+                e.line(format!("{walk}.matched = true;"));
+                let stopped = e.scope(false, true, |e| {
+                    e.bind_parts(fields, &parts);
+                    visit(e)
+                })?;
+                e.line(format!(
+                    "if {stopped} {{ {walk}.stopped = true; break; }}\n}}\n\
+                     {walk}.rejected = !{walk}.stopped && !{items}.accepted;"
+                ));
+                return Ok(());
+            }
+            let (found, accepted, failed) = (e.fresh("m"), e.fresh("accepted"), e.fresh("failed"));
             e.line(format!(
-                "{accepted} = false;\n\
-                 let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};\n\
-                 {accepted} = true;\n{walk}.matched = true;",
-                parts.iter().map(|part| format!("mut {part}")).collect::<Vec<_>>().join(", "),
-                parts.len()
+                "let (mut {accepted}, mut {failed}) = (false, false);"
             ));
-            let stopped = e.scope(false, true, |e| {
-                e.bind_parts(fields, &parts);
-                visit(e)
-            })?;
-            e.line(format!("if {stopped} {{ {walk}.stopped = true; break; }}"));
-        } else {
-            let found = e.fresh("m");
-            let operation = if shares {
-                format!("match_shared_element(&{resolved}, is_single(&{resolved}, &mut Vec::new())")
-            } else {
-                format!("match_element(&{resolved}, false")
-            };
+            e.next_match(&items, &found, shares, true);
             e.line(format!(
-                "let mut {found} = e.{operation}, {item}, &{ty})?;\n\
-                 let before = {walk}.matched;\n{walk}.matched = false;\n\
+                "let before = {walk}.matched;\n{walk}.matched = false;\n\
                  let mut trailing = false;\nloop {{"
             ));
             e.walk_step(&walk, &found, pattern, visit)?;
             e.line(format!(
                 "}}\n{accepted} = {walk}.matched;\n{failed} = trailing;\n\
-                 {walk}.matched |= before;\nif {walk}.stopped {{ break; }}"
+                 {walk}.matched |= before;\nif {walk}.stopped {{ break; }}\n}}\n\
+                 {walk}.rejected = !{walk}.stopped && (!{accepted} || {failed});"
             ));
-        }
-        e.line(format!(
-            "}}\n{walk}.rejected = !{walk}.stopped && (!{accepted} || {failed});"
-        ));
-        Ok(())
+            Ok(())
         })?;
         Ok(walk)
+    }
+    /// Write the code that starts a generator. The result is the variable for its `Generator`.
+    fn generator(&mut self, node: &str, subject: &Operand, iterable: Span, span: Span) -> String {
+        let items = self.fresh("g");
+        self.line(format!(
+            "let mut {items} = Generator::new();\ne.generate(&mut {items}, {node}, {}, {}, {})?;",
+            subject.arg(),
+            span_code(iterable),
+            span_code(span)
+        ));
+        items
+    }
+    /// Start a loop over the elements that a pattern of variables accepts. The result is the
+    /// variables for the parts of the element.
+    fn next_item(&mut self, items: &str, fields: &[Pattern]) -> Vec<String> {
+        self.line("loop {");
+        let parts: Vec<_> = fields.iter().map(|_| self.slot()).collect();
+        let places: Vec<_> = parts.iter().map(|part| format!("&mut {part}")).collect();
+        self.line(format!(
+            "if !e.next_item(&mut {items}, &mut [{}])? {{ break; }}",
+            places.join(", ")
+        ));
+        parts
+    }
+    /// Start a loop over the elements, with a `Match` for each element.
+    fn next_match(&mut self, items: &str, found: &str, shares: bool, steps: bool) {
+        self.line(format!(
+            "loop {{\nlet mut {found} = Match::new();\n\
+             if !e.next_match(&mut {items}, &mut {found}, {shares}, {steps})? {{ break; }}"
+        ));
     }
 
     // The operator `<==>`
@@ -3057,7 +3070,7 @@ impl<'a> Emitter<'a> {
                 self.pattern_names(pattern)?;
                 let node = self.node(Node::Pattern(pattern));
                 self.line(format!(
-                    "e.generate({node}, {}, {}, {span})\n}};",
+                    "e.enumerate({node}, {}, {}, {span})\n}};",
                     subject.arg(),
                     span_code(iterable.span)
                 ));
@@ -3190,50 +3203,20 @@ impl<'a> Emitter<'a> {
         }
         let subject = self.expr(iterable)?;
         let node = self.node(Node::Pattern(pattern));
-        let (items, ty, resolved, item) = (
-            self.fresh("items"),
-            self.fresh("ty"),
-            self.fresh("p"),
-            self.fresh("x"),
-        );
-        self.line(format!(
-            "let ({items}, {ty}, {resolved}) = e.generate({node}, {}, {}, {})?;",
-            subject.arg(),
-            span_code(iterable.span),
-            span_code(span)
-        ));
+        let items = self.generator(&node, &subject, iterable.span, span);
         self.item_scope(scope, |e| {
             e.pattern_names(pattern)?;
             let fields = variables(pattern);
             let Some(fields) = fields.filter(|_| !shares) else {
-                let (single, found) = (e.fresh("single"), e.fresh("m"));
-                let operation = if shares {
-                    "match_shared_element"
-                } else {
-                    "match_element"
-                };
-                e.line(format!(
-                    "let {single} = is_single(&{resolved}, &mut Vec::new());\n\
-                 for {item} in {items}.iter() {{\n{check}\n\
-                 let mut {found} = e.{operation}(&{resolved}, {single}, {item}, &{ty})?;"
-                ));
+                let found = e.fresh("m");
+                e.next_match(&items, &found, shares, false);
                 e.scope(false, !once, |e| {
                     e.solutions(&found, pattern, place, once, solution)
                 })?;
                 e.line("}");
                 return Ok(());
             };
-            let parts: Vec<_> = fields.iter().map(|_| e.fresh("q")).collect();
-            e.line(format!(
-                "for {item} in {items}.iter() {{\n{check}\n\
-             let Some([{}]) = e.element::<{}>(&{resolved}, {item}, &{ty})? else {{ continue }};",
-                parts
-                    .iter()
-                    .map(|part| format!("mut {part}"))
-                    .collect::<Vec<_>>()
-                    .join(", "),
-                parts.len()
-            ));
+            let parts = e.next_item(&items, fields);
             e.scope(fresh, !once, |e| {
                 e.bind_parts(fields, &parts);
                 solution(e)
@@ -3250,6 +3233,10 @@ impl<'a> Emitter<'a> {
             for (name, kind) in names {
                 let key = field.span.start;
                 let kind = self.introduced_kind(key, kind);
+                if kind == Kind::Any {
+                    self.declare_as(name, part, kind, true, false, key);
+                    continue;
+                }
                 let code = self.declare(name, kind, true, false, key);
                 self.line(format!("let mut {code} = {};", kind.unwrap_any(part)));
             }

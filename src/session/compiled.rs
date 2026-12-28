@@ -459,7 +459,12 @@ fn ends(result: &mut Done) -> bool {
 }
 
 /// The solutions of one pattern for one value.
-enum Match {
+struct Match {
+    state: MatchState,
+    /// The variables of the solution that `next` found.
+    bound: Option<Bound>,
+}
+enum MatchState {
     /// The pattern has at most one solution.
     Single(Option<Bound>),
     /// The pattern does not match. These are the variables before the failure.
@@ -479,12 +484,6 @@ enum Bound {
     Shared(MatchBindings),
 }
 impl Bound {
-    fn take(&mut self, k: &Ready, name: usize) -> Slot {
-        Slot::of(
-            self.find(k.name(name))
-                .expect("The pattern sets this variable."),
-        )
-    }
     fn find(&mut self, name: Ident) -> Option<TypedValue> {
         match self {
             Self::Values(values) => {
@@ -496,54 +495,69 @@ impl Bound {
     }
 }
 impl Match {
-    fn next(&mut self, e: &mut Evaluator) -> Result<Option<Bound>, ExecutionError> {
-        match self {
-            Self::Single(bound) => Ok(bound.take()),
-            Self::Failed(_) => Ok(None),
-            Self::Search(matcher) => Ok(e.matcher_next(matcher)?.map(Bound::Shared)),
-            Self::Regex(found) => {
+    const fn new() -> Self {
+        Self::of(MatchState::Single(None))
+    }
+    const fn of(state: MatchState) -> Self {
+        Self { state, bound: None }
+    }
+    /// Find the next solution. False: there is none.
+    fn next(&mut self, e: &mut Evaluator) -> Test {
+        self.bound = match &mut self.state {
+            MatchState::Single(bound) => bound.take(),
+            MatchState::Failed(_) => None,
+            MatchState::Search(matcher) => e.matcher_next(matcher)?.map(Bound::Shared),
+            MatchState::Regex(found) => {
                 let next = found.cursor.next_with_range(e.interrupt, found.span);
                 let next = next.map_err(|m| e.error(m.span, m.kind, m.message))?;
-                Ok(next.map(|(bindings, range)| {
+                next.map(|(bindings, range)| {
                     found.range = Some(range);
                     Bound::Shared(bindings)
-                }))
+                })
             }
-        }
+        };
+        Ok(self.bound.is_some())
+    }
+    /// The value of a variable of the solution.
+    fn take(&mut self, k: &Ready, name: usize) -> Slot {
+        let value = self.bound.as_mut().and_then(|b| b.find(k.name(name)));
+        Slot::of(value.expect("The pattern sets this variable."))
     }
     /// Set the variables of the next solution in the current scope. False: there is none.
     fn set_next(&mut self, e: &mut Evaluator) -> Result<bool, ExecutionError> {
-        let Self::Search(matcher) = self else {
+        let MatchState::Search(matcher) = &mut self.state else {
             unreachable!("The steps of a condition use the matcher.")
         };
         let next = e.matcher_next(matcher)?;
         e.install_matches(next.as_ref().unwrap_or_else(|| matcher.last_bindings()));
         Ok(next.is_some())
     }
-    /// The variables that the evaluator keeps after the last solution.
-    fn last(self) -> Option<Bound> {
-        match self {
-            Self::Failed(bound) => Some(bound),
-            Self::Search(matcher) => Some(Bound::Shared(matcher.last_bindings().clone())),
-            Self::Single(_) | Self::Regex(_) => None,
+    /// After the last solution, use the variables that the evaluator keeps.
+    fn last(&mut self) {
+        if self.bound.is_none() {
+            self.bound = match std::mem::replace(&mut self.state, MatchState::Single(None)) {
+                MatchState::Failed(bound) => Some(bound),
+                MatchState::Search(matcher) => Some(Bound::Shared(matcher.last_bindings().clone())),
+                MatchState::Single(_) | MatchState::Regex(_) => None,
+            };
         }
     }
     /// Use the type parameters that the last solution of a formal parameter binds.
     fn bind_type_parameters(&self, e: &mut Evaluator) {
-        if let Self::Search(matcher) = self {
+        if let MatchState::Search(matcher) = &self.state {
             e.dynamic_type_bindings.clone_from(matcher.dynamic_types());
         }
     }
     /// See `Matcher::steps`. Only a search counts its steps.
     fn steps(&self) -> u64 {
-        match self {
-            Self::Search(matcher) => matcher.steps(),
+        match &self.state {
+            MatchState::Search(matcher) => matcher.steps(),
             _ => 0,
         }
     }
     fn range(&self) -> Option<Range<usize>> {
-        match self {
-            Self::Regex(found) => found.range.clone(),
+        match &self.state {
+            MatchState::Regex(found) => found.range.clone(),
             _ => None,
         }
     }
@@ -653,6 +667,27 @@ impl Walk {
 type Steps<'a> = Box<dyn FnMut(&mut Evaluator) -> Result<Option<bool>, ExecutionError> + 'a>;
 type Start<'a> = dyn Fn(&mut Evaluator) -> Result<Steps<'a>, ExecutionError> + 'a;
 type Enumeration = (Shared<Elements>, Type, ResolvedPattern);
+/// The elements of a generator.
+struct Generator {
+    source: Option<Enumeration>,
+    next: usize,
+    span: Span,
+    /// See `is_single`.
+    single: bool,
+    /// The pattern accepts the last element.
+    accepted: bool,
+}
+impl Generator {
+    const fn new() -> Self {
+        Self {
+            source: None,
+            next: 0,
+            span: s(0, 0),
+            single: false,
+            accepted: false,
+        }
+    }
+}
 fn value_steps<'a>(value: &'a dyn Fn(&mut Evaluator) -> Result<bool, ExecutionError>) -> Steps<'a> {
     let mut pending = true;
     Box::new(move |e| {
@@ -1397,10 +1432,10 @@ impl Evaluator<'_> {
                 return Ok(found);
             }
         }
-        Ok(Match::Search(Box::new(Matcher::new(
+        Ok(Match::of(MatchState::Search(Box::new(Matcher::new(
             pattern.clone(),
             subject,
-        ))))
+        )))))
     }
     /// Match a pattern for which `is_single` is true. None: this value needs the matcher.
     fn match_once(
@@ -1415,11 +1450,11 @@ impl Evaluator<'_> {
             .map_err(|e| self.error(e.span, e.kind, e.message))?;
         Ok(matched.map(|matched| {
             let bound = Bound::Values(values);
-            if matched {
-                Match::Single(Some(bound))
+            Match::of(if matched {
+                MatchState::Single(Some(bound))
             } else {
-                Match::Failed(bound)
-            }
+                MatchState::Failed(bound)
+            })
         }))
     }
     /// Match a pattern for which `is_single` is true. The order of the checks is the order
@@ -1513,39 +1548,33 @@ impl Evaluator<'_> {
         }
     }
     /// `pattern := subject`
-    fn match_value(
-        &mut self,
-        k: &Ready,
-        pattern: usize,
-        subject: Arg,
-    ) -> Result<Match, ExecutionError> {
+    fn match_value(&mut self, found: &mut Match, k: &Ready, pattern: usize, subject: Arg) -> Done {
         let (pattern, subject) = (k.pattern(pattern), subject.get());
         let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
-        self.matching(&resolved.pattern, resolved.single, subject)
+        *found = self.matching(&resolved.pattern, resolved.single, subject)?;
+        Ok(())
     }
     /// `pattern := subject` for a pattern that sets a variable in a runtime scope.
-    fn match_shared(
-        &mut self,
-        k: &Ready,
-        pattern: usize,
-        subject: Arg,
-    ) -> Result<Match, ExecutionError> {
+    fn match_shared(&mut self, found: &mut Match, k: &Ready, pattern: usize, subject: Arg) -> Done {
         let (pattern, subject) = (k.pattern(pattern), subject.get());
         let (resolved, subject) = self.prepare_subject(pattern, subject, self.current_span)?;
-        self.matching(&resolved.pattern, false, subject)
+        *found = self.matching(&resolved.pattern, false, subject)?;
+        Ok(())
     }
     /// A `switch` case.
     fn match_case(
         &mut self,
+        found: &mut Match,
         k: &Ready,
         pattern: usize,
         subject: &TypedValue,
-    ) -> Result<Match, ExecutionError> {
+    ) -> Done {
         let resolved = self.resolved_pattern(k.pattern(pattern))?;
-        self.matching(&resolved.pattern, resolved.single, subject.clone())
+        *found = self.matching(&resolved.pattern, resolved.single, subject.clone())?;
+        Ok(())
     }
     /// `enumeration` for a syntax node.
-    fn generate(
+    fn enumerate(
         &mut self,
         k: &Ready,
         pattern: usize,
@@ -1555,34 +1584,79 @@ impl Evaluator<'_> {
     ) -> Result<Enumeration, ExecutionError> {
         self.enumeration(k.pattern(pattern), subject.get(), iterable, span)
     }
-    /// A formal parameter that is a pattern.
-    fn match_formal(
+    fn generate(
         &mut self,
-        pattern: &Pattern,
-        actual: &TypedValue,
-    ) -> Result<Match, ExecutionError> {
+        items: &mut Generator,
+        k: &Ready,
+        pattern: usize,
+        subject: Arg,
+        iterable: Span,
+        span: Span,
+    ) -> Done {
+        items.source = Some(self.enumerate(k, pattern, subject, iterable, span)?);
+        items.span = span;
+        Ok(())
+    }
+    /// Put the parts of the next element that the pattern accepts in variables. False: there
+    /// is none. The pattern is a variable, or a tuple of variables and wildcards.
+    fn next_item(&self, items: &mut Generator, parts: &mut [&mut TypedValue]) -> Test {
+        let (values, ty, pattern) = items.source.as_ref().expect("The generator has a value.");
+        while let Some(value) = values.get(items.next) {
+            items.next += 1;
+            items.accepted = false;
+            self.check(items.span)?;
+            if self.element(pattern, value, ty, parts)? {
+                items.accepted = true;
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+    /// Match the next element. `shares`: the pattern sets a variable in a runtime scope.
+    /// `steps`: the code needs the steps of the matcher.
+    fn next_match(
+        &mut self,
+        items: &mut Generator,
+        found: &mut Match,
+        shares: bool,
+        steps: bool,
+    ) -> Test {
+        let (values, ty, pattern) = items.source.as_ref().expect("The generator has a value.");
+        let Some(value) = values.get(items.next) else {
+            return Ok(false);
+        };
+        if items.next == 0 && (shares || !steps) {
+            items.single = is_single(pattern, &mut Vec::new());
+        }
+        items.next += 1;
+        self.check(items.span)?;
+        *found = if shares {
+            self.match_shared_element(pattern, items.single, value, ty)?
+        } else {
+            self.match_element(pattern, items.single, value, ty)?
+        };
+        Ok(true)
+    }
+    /// A formal parameter that is a pattern.
+    fn match_formal(&mut self, found: &mut Match, pattern: &Pattern, actual: &TypedValue) -> Done {
         let resolved = self.resolved_pattern(pattern)?;
-        let mut found = self.matching(&resolved.pattern, resolved.single, actual.clone())?;
-        if let Match::Search(matcher) = &mut found {
+        *found = self.matching(&resolved.pattern, resolved.single, actual.clone())?;
+        if let MatchState::Search(matcher) = &mut found.state {
             matcher.bind_formal_types(self.dynamic_type_bindings.clone());
         }
-        Ok(found)
+        Ok(())
     }
-    /// Select a case of a visit. None: the visit never tries the case for this value.
-    fn visit_case(
-        &mut self,
-        visited: &mut Visited,
-        index: usize,
-    ) -> Result<Option<Match>, ExecutionError> {
+    /// Select a case of a visit. False: the visit never tries the case for this value.
+    fn visit_case(&mut self, found: &mut Match, visited: &mut Visited, index: usize) -> Test {
         let case = &visited.cases[index];
         self.check(case.span)?;
         self.current_span = case.span;
         visited.case = index;
         let Some(pattern) = &case.pattern else {
-            return Ok(Some(Match::Single(None)));
+            return Ok(true);
         };
         if super::functions::skips_case(pattern, visited.value) {
-            return Ok(None);
+            return Ok(false);
         }
         let resolved = self.resolved_pattern(pattern)?;
         let resolved = &*visited.pattern.insert(resolved);
@@ -1592,20 +1666,22 @@ impl Evaluator<'_> {
             let cursor = program
                 .cursor(text.clone(), case.span)
                 .map_err(|m| self.error(m.span, m.kind, m.message))?;
-            return Ok(Some(Match::Regex(Box::new(RegexMatch {
+            *found = Match::of(MatchState::Regex(Box::new(RegexMatch {
                 cursor,
                 span: case.span,
                 range: None,
-            }))));
+            })));
+            return Ok(true);
         }
         if resolved.single {
-            let found = self.match_once(&resolved.pattern, visited.value, None)?;
-            if found.is_some() {
-                return Ok(found);
+            if let Some(once) = self.match_once(&resolved.pattern, visited.value, None)? {
+                *found = once;
+                return Ok(true);
             }
         }
         let subject = TypedValue::plain(visited.value.clone());
-        self.matching(&resolved.pattern, false, subject).map(Some)
+        *found = self.matching(&resolved.pattern, false, subject)?;
+        Ok(true)
     }
     fn match_element(
         &mut self,
@@ -1638,52 +1714,49 @@ impl Evaluator<'_> {
         self.match_element(pattern, direct, value, ty)
     }
     /// Match an element with a variable, or with a tuple of variables and wildcards.
-    fn element<const N: usize>(
+    fn element(
         &self,
         pattern: &ResolvedPattern,
         value: &Value,
         ty: &Type,
-    ) -> Result<Option<[TypedValue; N]>, ExecutionError> {
-        let fail = |e: MatchError| self.error(e.span, e.kind, e.message);
-        let mut parts = [const { None::<TypedValue> }; N];
-        let mut part = |pattern: &ResolvedPattern, value: &Value, ty: Option<&Type>, at: usize| {
+        parts: &mut [&mut TypedValue],
+    ) -> Result<bool, ExecutionError> {
+        let part = |pattern: &ResolvedPattern, value: &Value, ty: Option<&Type>, place: &mut _| {
             let R::Bind { name, ty: expected } = &*pattern.kind else {
                 unreachable!("The compiler selects this operation only for variables.")
             };
             if let Some(expected) = expected {
-                if !dynamic_matches(value, expected, self.interrupt, pattern.span)? {
+                if !dynamic_matches(value, expected, self.interrupt, pattern.span)
+                    .map_err(|e| self.error(e.span, e.kind, e.message))?
+                {
                     return Ok(false);
                 }
             }
-            parts[at] = Some(if name.is_none() {
-                void()
-            } else {
-                TypedValue {
-                    ty: match expected.as_ref().or(ty) {
-                        Some(ty) => ty.clone(),
-                        None => value.ty(),
-                    },
-                    value: value.clone(),
-                }
-            });
+            if name.is_some() {
+                let ty = match expected.as_ref().or(ty) {
+                    Some(ty) => ty.clone(),
+                    None => value.ty(),
+                };
+                let value = value.clone();
+                set(place, TypedValue { value, ty });
+            }
             Ok(true)
         };
-        if let R::Tuple(fields) = &*pattern.kind {
-            let Value::Tuple(items) = value else {
-                return Ok(None);
-            };
-            if items.len() != N {
-                return Ok(None);
-            }
-            for (at, (field, item)) in fields.iter().zip(items.iter()).enumerate() {
-                if !part(field, item, None, at).map_err(fail)? {
-                    return Ok(None);
-                }
-            }
-        } else if !part(pattern, value, Some(ty), 0).map_err(fail)? {
-            return Ok(None);
+        let R::Tuple(fields) = &*pattern.kind else {
+            return part(pattern, value, Some(ty), parts[0]);
+        };
+        let Value::Tuple(items) = value else {
+            return Ok(false);
+        };
+        if items.len() != parts.len() {
+            return Ok(false);
         }
-        Ok(Some(parts.map(|part| part.unwrap())))
+        for ((field, item), place) in fields.iter().zip(items.iter()).zip(parts) {
+            if !part(field, item, None, place)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     // Operations
@@ -2118,16 +2191,15 @@ impl Evaluator<'_> {
     }
     /// Set a variable of a pattern in the current scope. If the scope had the variable
     /// before the match, the pattern compared the values and did not set it.
-    fn bind(&mut self, bound: &mut Bound, name: Ident) {
-        if let Some(value) = bound.find(name) {
+    fn bind(&mut self, found: &mut Match, name: Ident) {
+        if let Some(value) = found.bound.as_mut().and_then(|bound| bound.find(name)) {
             self.set(name, value, true);
         }
     }
     /// Set the variables that the evaluator keeps after the last solution.
-    fn bind_last(&mut self, found: Match, names: &[Ident]) {
-        if let Some(mut bound) = found.last() {
-            names.iter().for_each(|name| self.bind(&mut bound, *name));
-        }
+    fn bind_last(&mut self, found: &mut Match, names: &[Ident]) {
+        found.last();
+        names.iter().for_each(|name| self.bind(found, *name));
     }
     /// Copy the variables of the enclosing scope, for one solution of a reducer.
     fn copy_bindings(&mut self) {
