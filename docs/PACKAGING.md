@@ -48,10 +48,12 @@ python3 scripts/package.py --checker
 ```
 
 The package records the checker entry in `dist/runtime/manifest.json`. The
-`dist/runtime/checker/` directory contains the Wasm checker workspace, source
-records, and upstream notices. BetterRascal enables its opt-in control when
-the manifest contains that entry. The IDE fetches the workspace on the first
-browser save after opt-in. See [D36](DECISIONS.md#d36-optional-betterrascal-checker).
+`dist/runtime/checker/` directory contains the compiled checker `checker.wasm`,
+source records, and upstream notices. BetterRascal enables its opt-in control when
+the manifest contains that entry. The IDE fetches the checker on the first
+browser save after opt-in. See [D36](DECISIONS.md#d36-optional-betterrascal-checker)
+and [D73](DECISIONS.md#d73-standalone-checker). The compilation needs about 3 minutes.
+The directory `target/checker-sdk/` keeps the checker sources.
 The SDK includes JVM type model files for standard-library modules whose
 source matches the pinned SDK source. The checker requests these files on
 demand. See [D37](DECISIONS.md#d37-jvm-compatible-type-model-files).
@@ -62,10 +64,26 @@ checker uses to match generic types. It also qualifies the overload filters
 declarations in `ATypeUtils` and `AType` when the checker has several
 inherited copies.
 
-SDK callers can pass `modelOutput=|memory:///Main.tpl|` to `checkSavedModule`
-to write the prepared model of the entry module. Use `ValueIO` to read the
-file in the same session. BetterRascal's save action uses diagnostic mode.
-On success, the final output line is a JSON object with `diagnostics`,
+Start the checker as a compiled application with its expression
+`checkerApplication()`. A `content` request checks one module. Its path is `/`
+and the name of the module. Its parameters are the texts of the saved modules:
+
+```js
+const checker = new RascalRuntime({
+  wasmURL: new URL('./checker/checker.wasm', runtimeURL).href,
+  projectRoots: { 'checker-models': new URL('./checker/models/', runtimeURL).href },
+});
+await checker.ready;
+const { preview } = await checker.evaluate({
+  source: 'checker:///start', code: 'checkerApplication()', captureContent: true,
+});
+const { output, diagnostic } = await checker.content({
+  op: 'request', handle: preview.handle, path: '/Main', parameters: { Main: 'module Main' },
+});
+```
+
+A `diagnostic` ends the application. Evaluate the expression again before the
+next check. On success, the final output line is a JSON object with `diagnostics`,
 `types`, and `definitions` arrays. A type entry contains `source`, `offset`,
 `length`, and `type`. A definition entry gives the reference range and a
 `target` object with the definition range. Both ranges contain `source`,

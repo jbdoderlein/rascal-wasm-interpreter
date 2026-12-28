@@ -1,22 +1,22 @@
 # The checker as a standalone program
 
 This experiment compiles the pinned Rascal type checker with `compile_program` (D70, D71). The
-result has no evaluator. It is not a part of the SDK.
+result has no evaluator. The SDK contains the Wasm program (D73).
 
 All 82 modules compile, and no construct is rejected. The compiler keeps 1,944 of 2,533
 functions. The checker sources have only the changes that `experiments/browser-checker` makes.
 
 ## Run
 
-`scripts/package.py --checker` makes `dist/runtime/checker`. It needs a build of the pinned
+`scripts/package.py --checker` makes `target/checker-sdk`. It needs a build of the pinned
 Rascal in `references/rascal`.
 
 ```sh
 HERE=experiments/compiler/checker
 OUT=target/checker
-python3 $HERE/prepare.py dist/runtime/checker $OUT
+python3 $HERE/prepare.py target/checker-sdk $OUT
 python3 $HERE/cases.py references/rascal $OUT/cases
-export RASCAL_TEXTS=$PWD/$OUT/texts.txt
+export RASCAL_TEXTS=$PWD/target/checker-sdk/texts.txt
 ./scripts/compile-standalone.sh -O3 $OUT/native-O3 \
   $OUT/native/sources/CheckerProgram.rsc $OUT/native/sources
 ./scripts/compile-standalone.sh --application 'checkerApplication()' -Os $OUT/wasm-Os.wasm \

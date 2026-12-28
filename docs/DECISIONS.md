@@ -1704,8 +1704,10 @@ plugin, and a build that stops at a rejected construct.
   file. The compiled file has the same buffers and the same JSON answers as the interpreter.
 - Project files and CSS stay separate files. The Wasm file contains the runtime, the library,
   the application, and the grammars.
-- The build makes a small entry module from the module name and the expression. Its `main`
-  returns the `Content` value. The analysis of D70 then needs no new root.
+- The compiler adds a function with the expression at the end of the application module. The
+  expression can thus use the private declarations and the imports of the module, and no position
+  in the module changes. The user confirmed this on 2026-12-28 ("ok on all 4 decision you can do
+  it"). It replaces the separate entry module of the first version.
 - `repl_evaluate` starts the application once, and keeps the `Content` value and the session.
   It rejects an expression that is different from the compiled expression.
   `content_request` calls the callback, as it does in the interpreter.
@@ -1739,18 +1741,31 @@ See [the plugin documentation](MAVEN_PLUGIN.md).
 
 ## D73. Standalone checker
 
-Status: pending. The user must confirm each choice. Only an experiment exists.
+Status: confirmed by the user on 2026-12-28 for the SDK ("ok on all 4 decision you can do it", "we
+should package checker as compiled in betterrascal"). The location of the type models for a native
+program is pending.
 
 The pinned checker compiles without the evaluator. See
-[the experiment](../experiments/compiler/checker/README.md). The open choices are:
+[the experiment](../experiments/compiler/checker/README.md).
 
-- **Use in the SDK.** In Chromium, the first result comes 28 to 47 % sooner, and the next checks of
-  large modules need 37 to 41 % less time. The download is 9 % smaller after gzip, and 19 % smaller
-  with Brotli. A page that also has the REPL needs both files. Recommendation: offer it as an
-  optional file of the SDK.
-- **Texts of library modules.** The checker parses the text of some library modules.
-  Recommendation: the program contains selected texts, as in the experiment (`RASCAL_TEXTS`).
-- **Type models of a native program.** The experiment reads them from the working directory.
-  Recommendation: a command option for the location.
-- **Wasm interface.** The experiment uses a `Content` request. Recommendation: no dedicated
-  export before the checker is a part of the SDK.
+- **Use in the SDK.** `package.py --checker` compiles the checker to `checker/checker.wasm`. This
+  file replaces the checker sources and the prepared modules. The type models stay separate files.
+  There is no interpreted checker in the SDK. In Chromium, the first result comes 28 to 47 %
+  sooner, and the next checks of large modules need 37 to 41 % less time. The download is 9 %
+  smaller after gzip. The checker does not use the interpreter file of the REPL.
+- **Interface.** The file is a compiled Salix application (D71). A `Content` request gives the entry
+  module as the path and the module texts as the parameters. The last line of the output is the
+  JSON report. There is no dedicated export.
+- **Texts of library modules.** The checker parses the text of some library modules. The program
+  contains the texts of the modules that have a type model (`RASCAL_TEXTS`).
+- **Type models of a native program.** Pending. The experiment reads them from the working
+  directory. Recommendation: a command option for the location.
+
+## D74. Free lists for small blocks in Wasm
+
+Status: confirmed by the user on 2026-12-28 ("ok on all 4 decision you can do it").
+
+`src/allocator.rs` keeps free lists for blocks of up to 256 bytes in front of the allocator of the
+Rust library. It exists only in a Wasm module with one thread, and it contains `unsafe` code. An
+event of a compiled Salix application needs 6 to 9 % less time, and a repeated check needs 3 to 5 %
+less. The files grow by less than 0.1 %.

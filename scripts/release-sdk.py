@@ -145,7 +145,7 @@ def prepare(runtime, ide, state, repo, version, runtime_base, ide_base, current)
             bundle.extractall(extract, filter='data')
         packaged = extract / 'runtime'
         manifest = json.loads((packaged / 'manifest.json').read_text())
-        if manifest.get('version') != version or manifest.get('checker') != 'checker/workspace.json':
+        if manifest.get('version') != version or manifest.get('checker') != 'checker/checker.wasm':
             raise ValueError('The archive does not contain the requested checker SDK.')
         pin_sdk(app, repo, tag, archive, checksum)
         run(app, 'npm', 'ci')

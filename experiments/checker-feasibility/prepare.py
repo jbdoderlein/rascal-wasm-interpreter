@@ -155,15 +155,16 @@ def load_checker_sources(typepal_jar, initial):
     return modules, sources, report
 
 
-def prepare_sdk_checker(directory, adapter, typepal_jar=DEFAULT_TYPEPAL_JAR):
+def prepare_sdk_checker(directory, source_directory, adapter, typepal_jar=DEFAULT_TYPEPAL_JAR):
+    """Write the module sources to `source_directory` and the other files to `directory`."""
     _, sources, report = load_checker_sources(typepal_jar, [CHECKER])
     if report['missingModules']:
         raise ValueError(f"Missing checker source modules: {report['missingModules']}")
     entry = {'source': 'checker:///BrowserChecker.rsc', 'code': adapter.read_text(encoding='utf-8')}
-    save(directory / 'workspace.json', {
-        'active': entry['source'],
-        'modules': [*browser_checker_sources(sources), entry],
-    })
+    for module in [*browser_checker_sources(sources), entry]:
+        path = source_directory / module['source'].removeprefix('checker:///')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(module['code'], encoding='utf-8')
     save(directory / 'sources.json', report)
     (directory / 'LICENSE.rascal').write_bytes((ROOT / 'references/rascal/LICENSE').read_bytes())
     with zipfile.ZipFile(typepal_jar) as archive:

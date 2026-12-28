@@ -3,7 +3,7 @@
 
 Use: suites.py [CHECKER_DIRECTORY]
 
-CHECKER_DIRECTORY is `dist/runtime/checker` of an SDK build. Without it, the script does
+CHECKER_DIRECTORY is `target/checker-sdk` of `scripts/package.py --checker`. Without it, the script does
 not test the checker. This test also needs `references/rascal`. The output files are in
 `target/suites`.
 

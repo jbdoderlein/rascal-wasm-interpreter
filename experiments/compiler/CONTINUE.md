@@ -40,7 +40,8 @@ interpreter. A check of the merged source with `-O1` and 160 of these cases also
 - The Wasm file has 13.0 MB, or 3.4 MB after gzip. The first version had 29.6 MB, or 7.7 MB. The
   interpreter with its two prepared files needs 3.7 MB after gzip.
 
-The checker is not a part of the SDK. The user must decide D73 first.
+`package.py --checker` puts the compiled checker into the SDK (D73). BetterRascal uses it on its
+branch `compiled-checker`.
 
 ### 2. Standalone programs
 
@@ -70,14 +71,8 @@ used a local server without delay:
 
 Open points:
 
-- **Scope of the expression.** The entry module imports the application module. An expression
-  that uses a private function is thus an error, and an import can compete with a function of
-  the module. An entry function in a copy of the application module is exact and simpler. It
-  changes D71, so the user must confirm it.
 - **Time of one event.** An event needs 37 to 50 % less time than before the studies (below). The
   other costs are divided over many operations.
-- **Allocator.** The branch `compiler-allocator` makes events 6 to 9 % faster, with `unsafe`
-  code. The user must decide.
 - Errors of a published application show the `file://` paths of the build machine.
 
 ### 4. Studies of speed and size
@@ -122,7 +117,7 @@ The work used Rust 1.89.0, Node.js 24, and Python 3.
 
 These inputs are not in the repository:
 
-- **The checker files** for `suites.py` (37 MB): copy `dist/runtime/checker` from the old
+- **The checker files** for `suites.py` (37 MB): copy `target/checker-sdk` from the old
   machine. `python3 scripts/package.py --checker` can also make them, but it needs a build of
   Rascal in `references/rascal`. An older version is sufficient, because `suites.py` prepares
   the modules again.
