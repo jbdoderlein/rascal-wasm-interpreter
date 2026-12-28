@@ -228,6 +228,7 @@ struct CompiledGrammars {
 }
 /// The tables that decide what a type name means. Equal addresses are the same
 /// tables: a weak reference keeps the address, and a writer moves the payload.
+#[derive(Debug)]
 pub(super) struct TypeTables {
     grammar: std::sync::Weak<super::runtime_grammar::GrammarEnvironment>,
     datatypes: std::sync::Weak<crate::fields::Datatypes>,

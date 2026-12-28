@@ -295,6 +295,9 @@ pub(crate) struct Resolutions {
     pub names: FastMap<(ScopeId, Ident), (Option<Imports>, crate::session::TypedValue)>,
     /// The assumptions of a compiled function, identified by its address.
     pub accepted: FastMap<(ScopeId, usize), bool>,
+    /// The possible alternatives of a function, identified by the address of its
+    /// alternatives and by the module of the call.
+    pub dispatch: FastMap<(usize, Option<ScopeId>), crate::session::dispatch::Dispatch>,
 }
 impl Resolutions {
     /// Remove the results of other declarations.
@@ -303,6 +306,7 @@ impl Resolutions {
             self.declarations = declarations;
             self.names.clear();
             self.accepted.clear();
+            self.dispatch.clear();
         }
         self
     }

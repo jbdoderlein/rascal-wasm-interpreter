@@ -12,6 +12,7 @@ pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
 pub(crate) use matching::{has_interpolated_string, PatternResolution};
 mod datetime_library;
 mod declarations;
+pub(crate) mod dispatch;
 mod exceptions;
 mod files;
 mod functions;
