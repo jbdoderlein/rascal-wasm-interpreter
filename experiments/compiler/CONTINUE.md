@@ -35,11 +35,9 @@ The pinned Rascal checker compiles as a standalone program, native and Wasm. The
 interpreter. A check of the merged source with `-O1` and 160 of these cases also had none.
 `checker/README.md` has the commands, the numbers, and the profile.
 
-- Repeated checks of large modules need 21 to 32 % less time. The start is faster.
-- The download is two times larger after gzip. The first check is slower, but the start is faster.
-  Together, the first result comes 9 to 26 % sooner in Chromium (`checker/README.md`).
-- The runtime uses most of the time, mainly to copy and remove values. The generated code uses
-  only 5 %.
+- In Chromium, the first result comes 20 to 35 % sooner than in the interpreter, and the next checks
+  of large modules need 30 to 34 % less time (`checker/README.md`).
+- The Wasm file has 15.4 MB, or 4.5 MB after gzip. The first version had 29.6 MB, or 7.7 MB.
 
 The checker is not a part of the SDK. The user must decide D73 first.
 
@@ -75,32 +73,43 @@ Open points:
   that uses a private function is thus an error, and an import can compete with a function of
   the module. An entry function in a copy of the application module is exact and simpler. It
   changes D71, so the user must confirm it.
-- **Time of one event.** Caches for regular expressions, resolved names, and type names make an
-  event 1.3 to 1.75 times faster than before (`speed/README.md`). The other costs are divided
-  over many operations. The next large step is to fix the called function when the image loads.
+- **Time of one event.** An event needs 31 to 44 % less time than before the studies (below). The
+  other costs are divided over many operations.
 - **Allocator.** The branch `compiler-allocator` makes events 6 to 9 % faster, with `unsafe`
   code. The user must decide.
 - Errors of a published application show the `file://` paths of the build machine.
 
-### 4. Current studies
+### 4. Studies of speed and size
 
-`compiler-speed` (caches) and `compiler-values` (types that share their parts, fewer copies of
-values) are reviewed and merged. `speed/README.md` and `values/README.md` have the numbers.
-After each merge, all parts of `suites.py` passed, new random programs had no difference, and
-the 20 applications of `content.cjs compare` had none. In 24 upstream records (`Locations.rsc`), the
-interpreter reaches the step limit and the compiled code passes. Seven applications also had none in a long
-run of up to 1,500 events against the interpreter from before the two changes.
+These branches are reviewed and merged. Each has a README with its numbers and rules:
+
+- `speed`: caches for regular expressions, resolved names, and type names.
+- `values`: types that share their parts, and fewer copies of values.
+- `calls`: an index for the alternatives of a function, and prepared grammars that stay.
+- `size`: smaller generated code. After a change of `emit.rs`, run new seeds of
+  `random_programs.py`, because `agree` does not find each error.
+
+`content.cjs measure`, Wasm `-Os`, median event in milliseconds. "Before" is `b547053`:
+
+| Application | Interpreter now | Compiled before | Compiled now | gzip before, MB | gzip now, MB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Counter | 1.23 | 1.69 | 0.95 | 1.26 | 1.17 |
+| Plain QL | 4.32 | 4.29 | 2.75 | 1.33 | 1.21 |
+| `state-studio` | 11.8 | 10.2 | 7.03 | 1.58 | 1.32 |
+
+After the last merge, these checks passed: all parts of `suites.py`, 124 modules of `agree` and of
+`random_programs.py`, the 20 applications, seven long runs against the interpreter of `b547053`,
+and the browser tests in Chromium without the Maven tests. In 24 upstream records
+(`Locations.rsc`), the interpreter reaches the step limit and the compiled code passes.
 
 These studies are open:
 
-- `compiler-size`: smaller generated code, for faster builds and smaller files.
-- `compiler-calls`: faster calls, and a faster selection between alternatives of a function.
+- `compiler-image`: smaller data of a standalone program.
+- `compiler-callee`: faster calls and operations in compiled code.
 
 ### 5. Later
 
-- Browser tests before the next SDK release. On 2026-12-28, `npm test` (3,027 checks) and all browser
-  tests passed in Chromium after the merge of the caches. After the merge of the values study,
-  only the Maven tests ran again, and they passed. Firefox did not run.
+- Run the browser tests, the Maven tests, and Firefox again before the next SDK release.
 
 ## Prepare a machine
 
