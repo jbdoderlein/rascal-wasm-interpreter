@@ -1982,17 +1982,23 @@ impl Evaluator<'_> {
         }
         Ok(())
     }
-    pub(super) fn imported_function(&self, name: Ident) -> Option<TypedValue> {
-        let mut cursor = Some(self.scope);
-        let mut alternatives = Vec::new();
-        let mut external = false;
+    /// The library adds alternatives to a function with this name: `Type::typeOf`, and the
+    /// functions on collections.
+    pub(super) fn native_alternatives(&self, name: Ident) -> (bool, bool) {
         let type_of = name == "typeOf"
             && super::library::module_available("Type", None, &self.session.imports);
-        let native_overloads = matches!(
+        let collections = matches!(
             name.as_str(),
             "isEmpty" | "delete" | "domain" | "range" | "invert" | "index" | "split"
         ) || matches!(name.as_str(), "min" | "max")
             && self.session.imports.contains("util::Math");
+        (type_of, collections)
+    }
+    pub(super) fn imported_function(&self, name: Ident) -> Option<TypedValue> {
+        let mut cursor = Some(self.scope);
+        let mut alternatives = Vec::new();
+        let mut external = false;
+        let (type_of, native_overloads) = self.native_alternatives(name);
         while let Some(id) = cursor {
             let scope = self.session.scopes.get(id);
             if external {

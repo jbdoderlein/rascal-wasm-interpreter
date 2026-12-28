@@ -992,6 +992,10 @@ impl Evaluator<'_> {
     fn resolved(&self, name: Ident, span: Span, read: impl FnOnce(&Value, &Type)) -> Done {
         let scopes = &self.session.scopes;
         let Some(root) = scopes.root_without(self.scope, &[name]) else {
+            if let Some(binding) = self.local_binding(name) {
+                read(&binding.value, &binding.ty);
+                return Ok(());
+            }
             let value = self.resolve_name(name, span)?;
             read(&value.value, &value.ty);
             return Ok(());
@@ -1031,6 +1035,45 @@ impl Evaluator<'_> {
             }
         }
         Ok(())
+    }
+    /// The binding of a name in a scope of a function, if no other scope adds a part to its
+    /// value. The value of a nested function also contains the alternatives of the outer
+    /// scopes and of the module. None: `resolve_name` finds the value or the error.
+    fn local_binding(&self, name: Ident) -> Option<&Binding> {
+        let scopes = &self.session.scopes;
+        let mut found = None;
+        let mut id = self.scope;
+        loop {
+            let scope = scopes.get(id);
+            if scope.root == Some(id) {
+                break;
+            }
+            if scope.has_imports() {
+                return None;
+            }
+            if let Some(binding) = scope.bindings.get(name) {
+                let variable = !binding.callable_declaration;
+                let read = match binding.value {
+                    Value::Uninitialized | Value::Constructor(_) => false,
+                    Value::Function(_) => true,
+                    _ => variable,
+                };
+                if found.is_some() || !read || crate::scopes::split_qualified(&name).is_some() {
+                    return None;
+                }
+                found = Some(binding);
+                if variable {
+                    return found;
+                }
+            }
+            id = scope.parent?;
+        }
+        let module = scopes.get(id);
+        let alone = module.module_name.is_some()
+            && !module.bindings.contains_key(name)
+            && (!module.has_imports() || scopes.exporters(id, name).scopes.is_empty())
+            && self.native_alternatives(name) == (false, false);
+        found.filter(|_| alone)
     }
     /// The callee for a name that is not a local variable.
     fn callee(&self, place: &mut TypedValue, k: &Ready, name: usize, span: Span) -> Done {
