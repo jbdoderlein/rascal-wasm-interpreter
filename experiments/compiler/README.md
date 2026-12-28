@@ -32,6 +32,9 @@ module is identical. The tool reports the modules that the parser rejects.
 
 `handwritten.rs` is the experiment that came before the compiler. It is not built.
 
+An operation of `compiled.rs` writes its value into a variable of the caller, and returns only
+success or an error. [`size`](size/README.md) gives the reason and the measured sizes.
+
 ## One executable from a program
 
 [`standalone`](standalone/README.md) makes one executable from a module with `main`. The

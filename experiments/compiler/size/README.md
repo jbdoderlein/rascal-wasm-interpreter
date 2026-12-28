@@ -1,0 +1,89 @@
+# Size of the compiled code
+
+This experiment makes the generated Rust code and its machine code smaller. The programs keep
+their behavior and their speed.
+
+## Measure
+
+```sh
+export CARGO_PROFILE_RELEASE_STRIP=debuginfo
+./scripts/compile-standalone.sh --application 'checkerApplication()' -Os /tmp/checker.wasm ...
+python3 experiments/compiler/size/wasm_size.py /tmp/checker.wasm
+```
+
+The tool divides the file by section, by function group, by kind of instruction, and by called
+function. The file must have its names. `../checker/README.md` gives the complete command.
+`../speed/README.md` gives the count of instructions. That count has less noise than a time.
+
+## Where the bytes were
+
+The checker, `-Os`, 30.3 MB with names:
+
+| Part | Before | After |
+| --- | ---: | ---: |
+| Generated functions and closures | 20.46 MB | 6.35 MB |
+| All code | 23.19 MB | 9.10 MB |
+| Data, mostly `image.bin` (4.3 MB) | 6.43 MB | 6.27 MB |
+
+An operation returned a `Result` with a value of many words. The generated code copied the
+value, tested it, and removed it again at each position. The Rust compiler also wrote the
+removal of each variable for each exit of a function.
+
+## Changes
+
+1. An operation writes its value into a variable of the caller, and returns one word. An error
+   is a pointer.
+2. `Slot` is a variable with a value. Its removal is one call. The arguments of a call are an
+   array of `Slot`, so a call needs no `Vec`.
+3. `without_unread_spans` removes a position that no operation can read.
+4. `Match` and `Generator` each keep their state in one variable.
+5. One operation reads and tests a parameter.
+6. The search for the function of a call is one operation. The removal and the copy skip a type
+   without parts.
+7. `==` and `!=` compare ordinary values without copies.
+
+## Results
+
+The checker, Wasm `-Os`, with names. The time and the memory are for the complete build.
+
+| State | MB | gzip MB | Generated MB | Build s | Processor s | GB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 30.33 | 7.89 | 20.46 | 298 | 518 | 5.5 |
+| 1 and 2 | 18.11 | 5.20 | 8.25 | 233 | 445 | |
+| 3 | 17.86 | 5.07 | 8.01 | 215 | 327 | 3.3 |
+| 4 | 16.80 | 4.83 | 6.95 | 203 | 312 | 3.0 |
+| 5 | 16.35 | 4.73 | 6.63 | 203 | 321 | 3.0 |
+| 6 | 16.07 | 4.68 | 6.35 | 205 | 348 | 3.0 |
+| 7 | 16.07 | 4.68 | 6.35 | 196 | 309 | 3.0 |
+
+The machine was shared, so the build times have noise. The build with 1 and 2 used an empty
+directory, so its times are too high.
+
+Millions of instructions for one event, native `-Os`:
+
+| State | Counter | QL | State Studio |
+| --- | ---: | ---: | ---: |
+| Before | 3.152 | 13.167 | 36.898 |
+| 5 | 3.199 | 13.338 | 37.566 |
+| 7 | 3.158 | 13.173 | 37.070 |
+
+Applications without names, Wasm `-Os`, in MB (gzip):
+
+| | Counter | QL | State Studio |
+| --- | ---: | ---: | ---: |
+| Before | 3.79 (1.24) | 4.15 (1.32) | 5.17 (1.55) |
+| After | 3.41 (1.16) | 3.55 (1.19) | 3.96 (1.30) |
+
+## Rejected
+
+- **Forget a variable after an operation took its value.** The code became larger
+  (7.28 to 7.38 MB), and the count fell only 0.2 %.
+
+## Rules for changes
+
+- `without_unread_spans` has a list of operations that do not read the position. Add an
+  operation only if neither it nor a function that it calls reads `current_span`.
+- A `return` moves a local variable. It copies the variable if the steps of `<==>` can still
+  borrow it (`lent`).
+- `agree` does not find each error of the emitter. Two errors came only from
+  `random_programs.py`. Use new seeds after a change of `emit.rs`.
