@@ -33,7 +33,6 @@ const CASES = {
   counter: demo('basic/Counter', 'counterWebApp()'),
   ql: { module: `${ql}/plainql/App.rsc`, expression: 'main()', roots: [ql, salix], projects: {} },
   notes: notes('notesWebApp()'),
-  hidden: notes('hiddenWebApp()'),
   // These applications stop at the start.
   argument: notes('notesWebApp(1)', 'start'),
   missing: notes('missingWebApp()', 'start'),

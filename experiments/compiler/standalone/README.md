@@ -107,6 +107,8 @@ current application then continues.
 
 - Locations have the `file://` paths of the build machine. The interpreter in a browser gives
   the URLs of the modules. An error message of a public application thus shows these paths.
+- The expression can use the private declarations of the module. The interpreter evaluates the
+  expression outside the module and rejects a private name.
 - The answer to a start has `null` for `module`.
 - An interrupt during the start has the location of the running code. The interpreter can
   also stop in its parser.
