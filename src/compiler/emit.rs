@@ -376,6 +376,8 @@ struct Emitter<'a> {
     /// A nested function appends to a loop of this function, so the loops have runtime
     /// scopes for the values of `append`.
     accumulates: bool,
+    /// The steps of a condition can borrow the local variables until the end of a block.
+    lent: bool,
     fail_function: String,
     parts: Vec<(usize, String)>,
     strict: bool,
@@ -428,6 +430,7 @@ pub(crate) fn function<'a>(
             repeating: false,
             targets: Vec::new(),
             accumulates: false,
+            lent: false,
             fail_function: REJECT.into(),
             parts: Vec::new(),
             strict,
@@ -1138,7 +1141,7 @@ impl<'a> Emitter<'a> {
         self.store(
             OUT,
             &Operand {
-                variable: false,
+                variable: value.variable && self.lent,
                 ..value.clone()
             },
         );
@@ -3046,6 +3049,7 @@ impl<'a> Emitter<'a> {
             return no("restart");
         }
         self.need_frame();
+        self.lent = true;
         let step = self.fresh("step");
         let result = self.fresh("w");
         self.closure(false, &result, |e| {
