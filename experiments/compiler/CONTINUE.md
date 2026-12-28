@@ -74,11 +74,24 @@ Open points:
   that uses a private function is thus an error, and an import can compete with a function of
   the module. An entry function in a copy of the application module is exact and simpler. It
   changes D71, so the user must confirm it.
-- **Time of one event.** The compiled Rascal code is only about 6 % of the time. Each request
-  compiles the regular expressions of `webApp` again (8 to 20 %). A cache is the first step.
+- **Time of one event.** Caches for regular expressions, resolved names, and type names make an
+  event 1.3 to 1.75 times faster than before (`speed/README.md`). The other costs are divided
+  over many operations. The next large step is to fix the called function when the image loads.
+- **Allocator.** The branch `compiler-allocator` makes events 6 to 9 % faster, with `unsafe`
+  code. The user must decide.
 - Errors of a published application show the `file://` paths of the build machine.
 
-### 4. Later
+### 4. Current studies
+
+After the merge of the checker and of the caches, all parts of `suites.py` passed: the checker, the
+upstream tests (22 of 6,783 records different, only by budget), and 902 native tests in both modes.
+92 random modules and 20 applications had no difference. Eight applications also had none in a
+long run of up to 1,500 events against the interpreter from before the caches.
+
+- `compiler-size`: smaller generated code, for faster builds and smaller files.
+- `compiler-values`: fewer copies and allocations of values in the runtime.
+
+### 5. Later
 
 - Browser tests before the next SDK release. They did not run in this work.
 

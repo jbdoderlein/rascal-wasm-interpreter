@@ -30,8 +30,6 @@ python3 experiments/compiler/speed/costs.py ql.out
   other programs use the machine.
 - `costs.py` gives the cost of memory and of small helper functions to the operation that
   calls them. `self`, `callers`, and `callees` show the functions.
-- Native code uses the allocator of the C library. Thus, measure `src/allocator.rs` only in
-  Wasm, with `content.cjs measure`.
 
 ## Results
 
@@ -73,17 +71,18 @@ The costs before and after the changes:
 | Type names | 4.6 % | 2.2 % | 5.4 % | 2.1 % |
 | Keyword defaults | 3.8 % | 5.7 % | 4.2 % | 5.8 % |
 
-Wasm in Node.js 24. Each number is the median of nine processes, in milliseconds. One
-process gives the mean of its 200 events. The variants ran in turn. `Allocator` is the start
-with only `src/allocator.rs`. The interpreter has `-O3`.
+Wasm in Node.js 24, with `content.cjs measure`. Each number is the median of the 200 events of
+one process, in milliseconds, and the best of five processes. The variants ran in turn.
 
-| Application | Start, `-Os` | Allocator | All, `-Os` | All, `-O3` | Interpreter | Interpreter, all |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Counter | 1.92 | 1.80 | 1.07 | 1.10 | 2.21 | 1.71 |
-| Plain QL | 4.55 | 4.21 | 3.00 | 2.74 | 6.18 | 4.93 |
-| `state-studio` | 10.50 | 9.59 | 7.39 | 6.64 | 16.09 | 13.32 |
+| Application | Interpreter after | Start, `-Os` | All changes, `-Os` |
+| --- | ---: | ---: | ---: |
+| Counter | 1.43 | 1.68 | 0.96 |
+| Plain QL | 5.18 | 4.35 | 3.01 |
+| `state-studio` | 14.1 | 10.2 | 7.86 |
 
-- An `-Os` file becomes 0.3 to 0.4 % larger. The interpreter becomes 1.1 % larger.
-- After 200 events, the memory of an application is 0.3 to 1 MB larger (4 to 6 MB in total).
+- An `-Os` file becomes 0.2 to 0.4 % larger. The Wasm interpreter becomes 0.3 % larger.
 - `Kernels` and `Calculator` do not change: less than 1 % more or fewer instructions, as a
   program and in the interpreter.
+
+The branch `compiler-allocator` also has free lists for small blocks in Wasm. They gave 6 to 9 %
+alone. They add 93 lines with `unsafe` code, so the user must decide.
