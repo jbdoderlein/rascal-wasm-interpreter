@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::command::{Module, ModuleVisibility};
+use crate::image::{Reader, Stored, Writer};
 use crate::name::Name;
 use std::cell::RefCell;
 use std::collections::{hash_map::Entry, HashMap};
@@ -58,15 +59,28 @@ pub(super) fn inherit(name: Ident, value: &mut Value, scope: usize) {
         _ => {}
     }
 }
-crate::image::record!(ModuleEnvironment {
-    imports,
-    extensions,
-    datatypes,
-    aliases,
-    visible_types,
-    local_types,
-    grammar
-});
+impl Stored for ModuleEnvironment {
+    fn write(&self, w: &mut Writer) {
+        self.imports.write(w);
+        self.extensions.write(w);
+        w.table(&self.datatypes);
+        w.table(&self.aliases);
+        self.visible_types.write(w);
+        self.local_types.write(w);
+        self.grammar.write(w);
+    }
+    fn read(r: &mut Reader) -> Self {
+        Self {
+            imports: Stored::read(r),
+            extensions: Stored::read(r),
+            datatypes: r.table(),
+            aliases: r.table(),
+            visible_types: Stored::read(r),
+            local_types: Stored::read(r),
+            grammar: Stored::read(r),
+        }
+    }
+}
 
 impl ModuleEnvironment {
     /// The tables that decide what a type name means.

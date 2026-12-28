@@ -31,6 +31,8 @@ pub(crate) struct Writer {
     texts: HashMap<String, usize>,
     addresses: HashMap<*const (), usize>,
     payloads: HashMap<(TypeId, Vec<u8>), usize>,
+    /// The names of each table with the keys of their values.
+    tables: Vec<Box<dyn Any>>,
     /// The generated code contains these as a table.
     pub natives: Vec<NativeBinding>,
     /// The position in the table of compiled modules, and the text, for each source name.
@@ -84,12 +86,49 @@ impl Writer {
         put(&mut self.key, at + 1);
         self.addresses.insert(address, at);
     }
+    /// The tables of most modules have almost the same entries. Write the differences from the
+    /// most similar earlier table.
+    pub fn table<K: Stored + Ord + Clone + 'static, V: Stored>(&mut self, table: &BTreeMap<K, V>) {
+        type Keys<K> = BTreeMap<K, Vec<u8>>;
+        let tables = std::mem::take(&mut self.tables);
+        let earlier = tables.iter().enumerate();
+        let earlier = earlier.filter_map(|(at, keys)| Some((at, keys.downcast_ref::<Keys<K>>()?)));
+        let base = earlier.min_by_key(|(_, keys)| {
+            let common = table.keys().filter(|name| keys.contains_key(name)).count();
+            table.len() + keys.len() - 2 * common
+        });
+        self.number(base.map_or(0, |(at, _)| at + 1));
+        let mut keys = base.map_or_else(Keys::new, |(_, keys)| keys.clone());
+        for name in keys.keys().filter(|name| !table.contains_key(name)) {
+            self.number(1);
+            name.write(self);
+        }
+        keys.retain(|name, _| table.contains_key(name));
+        for (name, value) in table {
+            let (data, key) = (self.data.len(), self.key.len());
+            self.number(2);
+            name.write(self);
+            let start = self.key.len();
+            value.write(self);
+            let value = self.key[start..].to_vec();
+            if keys.get(name) == Some(&value) {
+                self.data.truncate(data);
+                self.key.truncate(key);
+            } else {
+                keys.insert(name.clone(), value);
+            }
+        }
+        self.number(0);
+        self.tables = tables;
+        self.tables.push(Box::new(keys));
+    }
 }
 
 pub(crate) struct Reader {
     data: &'static [u8],
     texts: Vec<&'static str>,
     payloads: Vec<Box<dyn Any>>,
+    tables: Vec<Box<dyn Any>>,
     /// The name, the compiled module, and the text of each source.
     sources: Vec<(&'static str, Option<usize>, String)>,
     natives: &'static [NativeBinding],
@@ -100,6 +139,7 @@ impl Reader {
             data,
             texts: Vec::new(),
             payloads: Vec::new(),
+            tables: Vec::new(),
             sources: Vec::new(),
             natives,
         }
@@ -144,6 +184,36 @@ impl Reader {
                 payload.expect("The image is valid.").clone()
             }
         }
+    }
+}
+
+impl Reader {
+    pub fn table<K: Stored + Ord + Clone + 'static, V: Stored + Clone + 'static>(
+        &mut self,
+    ) -> Shared<BTreeMap<K, V>> {
+        let mut table = match self.number() {
+            0 => Shared::default(),
+            at => {
+                let table = self.tables[at - 1].downcast_ref::<Shared<BTreeMap<K, V>>>();
+                table.expect("The image is valid.").clone()
+            }
+        };
+        loop {
+            match self.number() {
+                0 => break,
+                1 => {
+                    let name = K::read(self);
+                    table.remove(&name);
+                }
+                _ => {
+                    let name = K::read(self);
+                    let value = V::read(self);
+                    table.insert(name, value);
+                }
+            }
+        }
+        self.tables.push(Box::new(table.clone()));
+        table
     }
 }
 
