@@ -274,6 +274,7 @@ impl TypeTables {
         let (grammar, datatypes, aliases, visible) = environment.type_tables();
         self.are(grammar, datatypes, aliases, visible)
     }
+    #[inline]
     fn are(
         &self,
         grammar: &Shared<super::runtime_grammar::GrammarEnvironment>,

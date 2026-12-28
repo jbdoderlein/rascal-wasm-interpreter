@@ -581,7 +581,6 @@ impl Matcher {
                         }
                         // NodePattern.initMatch evaluates requested keyword defaults before search.
                         let mut keyword_tasks = Vec::new();
-                        let dynamic_subject = TypedValue::plain(subject.value.clone());
                         for (name, child) in keywords {
                             check_interrupt(interrupt, child.span)?;
                             let value = if let Some(keywords) = general_keywords {
@@ -593,7 +592,7 @@ impl Matcher {
                                     ty: Type::Value,
                                 }
                             } else {
-                                field(&dynamic_subject, name)?
+                                field(&TypedValue::plain(subject.value.clone()), name)?
                             };
                             keyword_tasks.push(Task::matching(child.clone(), value));
                         }
@@ -677,9 +676,15 @@ impl Matcher {
                     // The normal failure path starts the new choice.
                     Ok(false)
                 } else if value < count {
+                    let element = values[value * stride].clone();
+                    let ty = if patterns[pattern].kind.reads_type() {
+                        element.ty()
+                    } else {
+                        Type::Value
+                    };
                     let child = Task::matching(
                         patterns[pattern].clone(),
-                        TypedValue::plain(values[value * stride].clone()),
+                        TypedValue { value: element, ty },
                     );
                     self.pending.push(Task::List {
                         patterns: patterns.clone(),

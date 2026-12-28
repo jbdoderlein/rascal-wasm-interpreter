@@ -15,6 +15,7 @@ impl<T> Shared<T> {
     pub(crate) fn downgrade(&self) -> std::sync::Weak<T> {
         Arc::downgrade(&self.0)
     }
+    #[inline]
     pub(crate) fn is(&self, known: &std::sync::Weak<T>) -> bool {
         std::ptr::eq(Arc::as_ptr(&self.0), known.as_ptr())
     }

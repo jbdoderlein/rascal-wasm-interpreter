@@ -257,14 +257,20 @@ impl<'e> Evaluator<'e> {
     }
     /// The hash of the production of a concrete pattern, if a call in this module already
     /// resolved the pattern with the current declarations.
-    pub(super) fn known_production(&self, pattern: &Pattern, module: usize) -> Option<u64> {
+    /// `caller` is the module of the current scope. None: the REPL scope.
+    pub(super) fn known_production(
+        &self,
+        pattern: &Pattern,
+        module: usize,
+        caller: Option<usize>,
+    ) -> Option<u64> {
         if self.session.scopes.get(module).root != Some(module) || module == 0 {
             return None;
         }
         let known = pattern.resolution.known.lock().unwrap();
         let (context, resolved) = known.iter().find(|(context, _)| context.root == module)?;
         let current = context.declarations == self.session.scopes.declarations()
-            && if self.module_scope() == Some(module) && !self.repl_scope() {
+            && if caller == Some(module) {
                 context.tables.are_current(self.session)
             } else {
                 let scope = self.session.scopes.get(module);
