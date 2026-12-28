@@ -130,28 +130,25 @@ Two builds ran at the same time. `compile_program` needs about 12 s of this time
 
 ## In a browser
 
-`browser.cjs` on 2026-12-28, Chromium, after the merge of the studies `../speed`, `../values`,
-`../calls`, and `../size`. Each time is the best of five browsers, in milliseconds. The outputs
-were equal. "Sum" is the Wasm compilation, the start, and the first check together. It does not
-include the download.
+`browser.cjs` on 2026-12-28, Chromium, after the merge of all speed and size studies. Each time is
+the best of 15 browsers, in milliseconds. The outputs were equal. "Sum" is the Wasm compilation,
+the start, and the first check together. It does not include the download.
 
 | Variant | Start | `Small` sum | next | `Rich` sum | next | `Graph` sum | next |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Interpreter before the studies | 709 | 1,157 | 33 | 1,978 | 545 | 2,461 | 956 |
-| Compiled, `-Os`, before the last three studies | 258 | 856 | 30 | 1,792 | 390 | 2,220 | 704 |
-| Interpreter | 695 | 989 | 26 | 1,783 | 444 | 2,248 | 769 |
-| Compiled, `-Os` | 255 | 638 | 24 | 1,379 | 309 | 1,791 | 511 |
+| Interpreter | 705 | 999 | 26 | 1,707 | 438 | 2,271 | 760 |
+| Compiled, `-Os`, before `../image` and `../callee` | 254 | 639 | 23 | 1,367 | 307 | 1,764 | 508 |
+| Compiled, `-Os` | 154 | 534 | 23 | 1,233 | 274 | 1,613 | 452 |
 
-The first two lines already contain the caches of `../speed`. The interpreter also needs
-`modules.prepared` and `workspace.json`:
+The interpreter also needs `modules.prepared` and `workspace.json`:
 
 | Download without the type models, MB | gzip | Brotli |
 | --- | ---: | ---: |
-| Interpreter and its two files | 3.74 | 2.96 |
-| Compiled, `-Os` | 4.55 | 2.55 |
+| Interpreter and its two files | 3.75 | 2.96 |
+| Compiled, `-Os` | 3.41 | 2.40 |
 
-The merged source had no difference in the 918 cases, native and Wasm. A Wasm build needs 3 min
-14 s in place of about 5 min. The other sections of this file have the numbers of the first version.
+The merged source had no difference in the 918 cases, native and Wasm. The other sections of this
+file have the numbers of the first version.
 
 ## Profile
 

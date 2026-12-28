@@ -35,9 +35,10 @@ The pinned Rascal checker compiles as a standalone program, native and Wasm. The
 interpreter. A check of the merged source with `-O1` and 160 of these cases also had none.
 `checker/README.md` has the commands, the numbers, and the profile.
 
-- In Chromium, the first result comes 20 to 35 % sooner than in the interpreter, and the next checks
-  of large modules need 30 to 34 % less time (`checker/README.md`).
-- The Wasm file has 15.4 MB, or 4.5 MB after gzip. The first version had 29.6 MB, or 7.7 MB.
+- In Chromium, the first result comes 28 to 47 % sooner than in the interpreter, and the next checks
+  of large modules need 37 to 41 % less time (`checker/README.md`).
+- The Wasm file has 13.0 MB, or 3.4 MB after gzip. The first version had 29.6 MB, or 7.7 MB. The
+  interpreter with its two prepared files needs 3.7 MB after gzip.
 
 The checker is not a part of the SDK. The user must decide D73 first.
 
@@ -73,7 +74,7 @@ Open points:
   that uses a private function is thus an error, and an import can compete with a function of
   the module. An entry function in a copy of the application module is exact and simpler. It
   changes D71, so the user must confirm it.
-- **Time of one event.** An event needs 31 to 44 % less time than before the studies (below). The
+- **Time of one event.** An event needs 37 to 50 % less time than before the studies (below). The
   other costs are divided over many operations.
 - **Allocator.** The branch `compiler-allocator` makes events 6 to 9 % faster, with `unsafe`
   code. The user must decide.
@@ -86,6 +87,8 @@ These branches are reviewed and merged. Each has a README with its numbers and r
 - `speed`: caches for regular expressions, resolved names, and type names.
 - `values`: types that share their parts, and fewer copies of values.
 - `calls`: an index for the alternatives of a function, and prepared grammars that stay.
+- `callee`: nested functions, elements, keyword defaults, `size`, and lists without copies.
+- `image`: smaller data of a standalone program. The checker starts in 154 ms in place of 254 ms.
 - `size`: smaller generated code. After a change of `emit.rs`, run new seeds of
   `random_programs.py`, because `agree` does not find each error.
 
@@ -93,19 +96,14 @@ These branches are reviewed and merged. Each has a README with its numbers and r
 
 | Application | Interpreter now | Compiled before | Compiled now | gzip before, MB | gzip now, MB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Counter | 1.23 | 1.69 | 0.95 | 1.26 | 1.17 |
-| Plain QL | 4.32 | 4.29 | 2.75 | 1.33 | 1.21 |
-| `state-studio` | 11.8 | 10.2 | 7.03 | 1.58 | 1.32 |
+| Counter | 1.31 | 1.69 | 0.84 to 1.07 | 1.26 | 1.17 |
+| Plain QL | 4.01 | 4.29 | 2.44 | 1.33 | 1.20 |
+| `state-studio` | 10.9 | 10.2 | 6.20 | 1.58 | 1.30 |
 
-After the last merge, these checks passed: all parts of `suites.py`, 124 modules of `agree` and of
+After the last merge, these checks passed: all parts of `suites.py`, 102 modules of `agree` and of
 `random_programs.py`, the 20 applications, seven long runs against the interpreter of `b547053`,
-and the browser tests in Chromium without the Maven tests. In 24 upstream records
-(`Locations.rsc`), the interpreter reaches the step limit and the compiled code passes.
-
-These studies are open:
-
-- `compiler-image`: smaller data of a standalone program.
-- `compiler-callee`: faster calls and operations in compiled code.
+and most browser tests in Chromium. The Maven plugin tests last ran before `calls`. In 25 upstream records
+the interpreter reaches the step limit and the compiled code passes.
 
 ### 5. Later
 
