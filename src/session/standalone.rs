@@ -6,7 +6,7 @@ use crate::image::{record, Stored};
 /// The initialization of the variables of one module.
 struct Initialization {
     scope: usize,
-    source: Source,
+    source: Arc<Source>,
     /// The variables that this module inherits, in the order of its `extend` declarations.
     inherited: Vec<(usize, Vec<Ident>)>,
     declarations: Vec<Stmt>,
@@ -92,7 +92,7 @@ mod store {
                 }
                 initializations.push(Initialization {
                     scope: *scope,
-                    source: Source::new(&modules[at].0.source, &*blanks[at]),
+                    source: Source::new(&modules[at].0.source, &*blanks[at]).into(),
                     inherited,
                     declarations,
                 });
@@ -440,7 +440,8 @@ mod run {
             if module.declarations.is_empty() {
                 return Ok(());
             }
-            let mut e = self.enter(module.source, module.scope, interrupt);
+            let mut e = self.enter(Source::new("", ""), module.scope, interrupt);
+            e.source = module.source;
             let result = module.declarations.iter().try_for_each(|statement| {
                 let StmtKind::Declare(ty, variables) = &statement.kind else {
                     unreachable!("The image contains only declarations of variables.")

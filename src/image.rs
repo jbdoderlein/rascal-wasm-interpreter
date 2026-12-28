@@ -40,7 +40,6 @@ pub(crate) struct Writer {
     pub natives: Vec<NativeBinding>,
     /// The position in the table of compiled modules, and the text, for each source name.
     pub sources: HashMap<String, (usize, String)>,
-    written: Vec<String>,
 }
 /// Compare the content of two values.
 pub(crate) fn equal<T: Stored>(a: &T, b: &T) -> bool {
@@ -146,8 +145,6 @@ pub(crate) struct Reader {
     texts: Vec<(&'static str, Option<Ident>)>,
     payloads: Vec<Box<dyn Any>>,
     tables: Vec<Box<dyn Any>>,
-    /// The name, the compiled module, and the text of each source.
-    sources: Vec<(&'static str, Option<usize>, String)>,
     natives: &'static [NativeBinding],
 }
 impl Reader {
@@ -158,7 +155,6 @@ impl Reader {
             texts: Vec::new(),
             payloads: Vec::new(),
             tables: Vec::new(),
-            sources: Vec::new(),
             natives,
         }
     }
@@ -430,7 +426,11 @@ impl<V: Stored> Stored for crate::name_map::NameMap<V> {
         }
     }
     fn read(r: &mut Reader) -> Self {
-        (0..r.number()).map(|_| Stored::read(r)).collect()
+        let count = r.number();
+        let mut map = Self::new();
+        map.reserve(count);
+        map.extend((0..count).map(|_| Stored::read(r)));
+        map
     }
 }
 impl<T: Stored> Stored for crate::entries::Indexed<T> {
@@ -479,13 +479,6 @@ impl Stored for Span {
 impl Stored for Source {
     /// The spaces between the declarations are only a number.
     fn write(&self, w: &mut Writer) {
-        if let Some(at) = w.written.iter().position(|name| name == self.name()) {
-            return w.number(at + 1);
-        }
-        let key = w.key.len();
-        w.number(0);
-        w.written.push(self.name().into());
-        let at = w.written.len();
         w.text(self.name());
         let known = w.sources.get(self.name()).cloned();
         let (module, text) = match known {
@@ -504,29 +497,21 @@ impl Stored for Source {
             rest = &trimmed[end..];
         }
         w.number(0);
-        w.key.truncate(key);
-        put(&mut w.key, at);
     }
     fn read(r: &mut Reader) -> Self {
-        let mut at = r.number();
-        if at == 0 {
-            let name = r.text();
-            let module = Stored::read(r);
-            let mut text = String::new();
-            loop {
-                let spaces = r.number();
-                if spaces == 0 {
-                    break;
-                }
-                text.extend(std::iter::repeat_n(' ', spaces - 1));
-                let length = r.number();
-                text += std::str::from_utf8(r.bytes(length)).expect("The image is valid.");
+        let name = r.text();
+        let module: Option<usize> = Stored::read(r);
+        let mut text = String::new();
+        loop {
+            let spaces = r.number();
+            if spaces == 0 {
+                break;
             }
-            r.sources.push((name, module, text));
-            at = r.sources.len();
+            text.extend(std::iter::repeat_n(' ', spaces - 1));
+            let length = r.number();
+            text += std::str::from_utf8(r.bytes(length)).expect("The image is valid.");
         }
-        let (name, module, text) = &r.sources[at - 1];
-        let source = Self::new(*name, text.clone());
+        let source = Self::new(name, text);
         let _ = source
             .compiled
             .set(module.map(crate::session::compiled::module));

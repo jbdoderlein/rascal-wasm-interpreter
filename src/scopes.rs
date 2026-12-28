@@ -278,6 +278,7 @@ impl Stored for Scopes {
                 let mut bindings = Bindings::new();
                 for base in bases(id, &extras) {
                     let same = Vec::<bool>::read(r);
+                    bindings.reserve(same.len());
                     let names = scopes.get(base).bindings.iter().zip(same);
                     let names = names.filter(|(_, same)| *same);
                     bindings.extend(names.map(|((n, b), _)| (n, inherited(n, b, id))));
