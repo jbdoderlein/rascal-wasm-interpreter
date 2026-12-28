@@ -84,13 +84,17 @@ Open points:
 
 ### 4. Current studies
 
-After the merge of the checker and of the caches, all parts of `suites.py` passed: the checker, the
-upstream tests (22 of 6,783 records different, only by budget), and 902 native tests in both modes.
-92 random modules and 20 applications had no difference. Eight applications also had none in a
-long run of up to 1,500 events against the interpreter from before the caches.
+`compiler-speed` (caches) and `compiler-values` (types that share their parts, fewer copies of
+values) are reviewed and merged. `speed/README.md` and `values/README.md` have the numbers.
+After each merge, all parts of `suites.py` passed, new random programs had no difference, and
+the 20 applications of `content.cjs compare` had none. In 24 upstream records (`Locations.rsc`), the
+interpreter reaches the step limit and the compiled code passes. Seven applications also had none in a long
+run of up to 1,500 events against the interpreter from before the two changes.
+
+These studies are open:
 
 - `compiler-size`: smaller generated code, for faster builds and smaller files.
-- `compiler-values`: fewer copies and allocations of values in the runtime.
+- `compiler-calls`: faster calls, and a faster selection between alternatives of a function.
 
 ### 5. Later
 
