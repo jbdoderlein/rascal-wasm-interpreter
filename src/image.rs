@@ -3,8 +3,8 @@
 //! The compiler loads the modules and writes the result: scopes, functions, data types,
 //! aliases, imports, and grammars. The program reads it at its start and has no code that
 //! loads modules. The form is private to one build, because the compiler and the program
-//! come from the same source. Each type writes its fields in order. A shared payload and a
-//! text occur once.
+//! come from the same source. Each type writes its fields in order. Equal shared payloads and
+//! equal texts occur once.
 #![allow(dead_code)] // The compiler writes an image, and only a program reads it.
 use crate::command::*;
 use crate::grammar_values::SyntaxType;
@@ -13,7 +13,7 @@ use crate::shared::Shared;
 use crate::standard_native::NativeBinding;
 use crate::value::{Constructor, Value};
 use crate::{Source, Span};
-use std::any::Any;
+use std::any::{Any, TypeId};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
@@ -25,39 +25,64 @@ pub(crate) trait Stored: Sized {
 #[derive(Default)]
 pub(crate) struct Writer {
     pub data: Vec<u8>,
+    /// The data with the position of each text and payload in place of its first content.
+    /// Equal payloads have equal keys.
+    key: Vec<u8>,
     texts: HashMap<String, usize>,
-    payloads: HashMap<*const (), usize>,
+    addresses: HashMap<*const (), usize>,
+    payloads: HashMap<(TypeId, Vec<u8>), usize>,
     /// The generated code contains these as a table.
     pub natives: Vec<NativeBinding>,
     /// The position in the table of compiled modules, and the text, for each source name.
     pub sources: HashMap<String, (usize, String)>,
     written: Vec<String>,
 }
+/// Append a number.
+fn put(data: &mut Vec<u8>, mut n: usize) {
+    while n >= 0x80 {
+        data.push(n as u8 | 0x80);
+        n >>= 7;
+    }
+    data.push(n as u8);
+}
 impl Writer {
-    pub fn number(&mut self, mut n: usize) {
-        while n >= 0x80 {
-            self.data.push(n as u8 | 0x80);
-            n >>= 7;
-        }
-        self.data.push(n as u8);
+    pub fn number(&mut self, n: usize) {
+        put(&mut self.data, n);
+        put(&mut self.key, n);
+    }
+    fn bytes(&mut self, bytes: &[u8]) {
+        self.data.extend(bytes);
+        self.key.extend(bytes);
     }
     pub fn text(&mut self, text: &str) {
         if let Some(at) = self.texts.get(text) {
             return self.number(at + 1);
         }
-        self.texts.insert(text.into(), self.texts.len());
-        self.number(0);
-        self.number(text.len());
+        let at = self.texts.len();
+        self.texts.insert(text.into(), at);
+        put(&mut self.data, 0);
+        put(&mut self.data, text.len());
         self.data.extend(text.as_bytes());
+        put(&mut self.key, at + 1);
     }
-    fn payload<T: Stored>(&mut self, payload: &T) {
+    fn payload<T: Stored + 'static>(&mut self, payload: &T) {
         let address = std::ptr::from_ref(payload).cast();
-        if let Some(at) = self.payloads.get(&address) {
+        if let Some(at) = self.addresses.get(&address) {
             return self.number(at + 1);
         }
-        self.number(0);
+        let (data, key) = (self.data.len(), self.key.len());
+        put(&mut self.data, 0);
         payload.write(self);
-        self.payloads.insert(address, self.payloads.len());
+        let content = (TypeId::of::<T>(), self.key.split_off(key));
+        let next = self.payloads.len();
+        let at = *self.payloads.entry(content).or_insert(next);
+        if at != next {
+            // An equal payload has the same parts, so this content defines nothing.
+            self.data.truncate(data);
+            put(&mut self.data, at + 1);
+        }
+        put(&mut self.key, at + 1);
+        self.addresses.insert(address, at);
     }
 }
 
@@ -192,7 +217,7 @@ impl Stored for char {
 }
 impl Stored for u128 {
     fn write(&self, w: &mut Writer) {
-        w.data.extend(self.to_le_bytes());
+        w.bytes(&self.to_le_bytes());
     }
     fn read(r: &mut Reader) -> Self {
         Self::from_le_bytes(r.bytes(16).try_into().unwrap())
@@ -200,7 +225,7 @@ impl Stored for u128 {
 }
 impl Stored for i128 {
     fn write(&self, w: &mut Writer) {
-        w.data.extend(self.to_le_bytes());
+        w.bytes(&self.to_le_bytes());
     }
     fn read(r: &mut Reader) -> Self {
         Self::from_le_bytes(r.bytes(16).try_into().unwrap())
@@ -322,8 +347,10 @@ impl Stored for Source {
         if let Some(at) = w.written.iter().position(|name| name == self.name()) {
             return w.number(at + 1);
         }
+        let key = w.key.len();
         w.number(0);
         w.written.push(self.name().into());
+        let at = w.written.len();
         w.text(self.name());
         let known = w.sources.get(self.name()).cloned();
         let (module, text) = match known {
@@ -338,10 +365,12 @@ impl Stored for Source {
             let end = trimmed.find("    ").unwrap_or(trimmed.len());
             w.number(spaces + 1);
             w.number(end);
-            w.data.extend(&trimmed.as_bytes()[..end]);
+            w.bytes(&trimmed.as_bytes()[..end]);
             rest = &trimmed[end..];
         }
         w.number(0);
+        w.key.truncate(key);
+        put(&mut w.key, at);
     }
     fn read(r: &mut Reader) -> Self {
         let mut at = r.number();

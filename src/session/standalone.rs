@@ -453,3 +453,68 @@ mod run {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::image::{Reader, Writer};
+
+    fn image(scopes: &crate::scopes::Scopes) -> Writer {
+        let mut writer = Writer::default();
+        scopes.write(&mut writer);
+        writer
+    }
+    /// The program reads the scopes that the compiler wrote.
+    #[test]
+    fn scopes_are_equal_after_a_read() {
+        let module = |name: &str, code: &str| ModuleSource {
+            source: format!("test:///{name}.rsc"),
+            code: format!("module {name}\n{code}"),
+        };
+        let sources = [
+            module(
+                "C",
+                "extend B; import A; import String;
+                data E(int size = 0) = sub(E l, E r) | many(set[Q] qs, bool mark = true);
+                int eval(sub(E l, E r), bool b = false) = eval(l) - eval(r);
+                tuple[P, loc] pair(rel[str, Text] r: {<\"é\", _>}, int n ...) = <<1, 2>, |a:///|>;",
+            ),
+            module(
+                "B",
+                "extend A; import ParseTree;
+                alias Text = list[str];
+                data E = add(E l, E r, Text notes = [\"a\"]);
+                data Q = q() | q(int);
+                private int eval(add(E l, E r)) = eval(l) + eval(r);
+                str show((I)`<I i>x`) = \"<i>\" when true;",
+            ),
+            module(
+                "A",
+                "lexical I = [0-9]+ !>> [0-9] | \"x\"; start syntax S = left S \"+\" S > I;
+                layout L = [\\ \\n]*;
+                alias P = tuple[int x, int y];
+                data E(str label = \"\") = lit(int n);
+                @memo int eval(lit(int n)) = n;
+                default int eval(E e) { throw e; }",
+            ),
+        ];
+        let mut session = Session::new();
+        let result = session.evaluate_workspace_with_interrupt(
+            "test:///run",
+            "",
+            &sources[0].source,
+            &sources,
+            &|| false,
+        );
+        let diagnostic = result.result.diagnostic;
+        assert!(diagnostic.is_none(), "{diagnostic:?}");
+        let writer = image(&session.scopes);
+        let natives = writer.natives.leak();
+        let mut reader = Reader::new(writer.data.clone().leak(), natives);
+        let copy = crate::scopes::Scopes::read(&mut reader);
+        assert!(
+            image(&copy).data == writer.data,
+            "The images are different."
+        );
+    }
+}
