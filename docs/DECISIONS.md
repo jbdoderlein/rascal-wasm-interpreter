@@ -1779,3 +1779,28 @@ Status: confirmed by the user on 2026-12-28 ("ok on all 4 decision you can do it
 Rust library. It exists only in a Wasm module with one thread, and it contains `unsafe` code. An
 event of a compiled Salix application needs 6 to 9 % less time, and a repeated check needs 3 to 5 %
 less. The files grow by less than 0.1 %.
+
+## D75. Manual compiler checks in GitHub Actions
+
+Status: requested by the user on 2026-12-28 ("maybe we could add a github action (for now make it
+manual only) to check ?").
+
+The Rascal project tests its compiler in these places (observed on 2026-12-28):
+
+| Place | Start | Content |
+| --- | --- | --- |
+| `rascal`, `build.yaml`, job `compiler-tests` | Each push | The tests in `lang/rascalcore/check/tests`, and a type check of the standard library |
+| `rascal-core-big-tests`, `run-compiler-test.yml` | Manual | Translate Rascal and its tests to Java, compile the Java code, and run the tests |
+| `rascal-core-big-tests`, `run-integration-test.yml` | Manual | Type check 18 projects, again after a change, and the packager |
+
+`.github/workflows/compiler-checks.yml` starts only on a manual request. Each job compares compiled
+code with the interpreter:
+
+| Job | Content | Related Rascal check |
+| --- | --- | --- |
+| Compiled library | The upstream tests and the native tests, with and without the compiled library | `run-compiler-test.yml` |
+| Compiled Rascal checker | The compiled checker on the modules in the tests of the Rascal checker | `compiler-tests` |
+| Compiled programs and applications | Language constructs, standalone programs, and Salix applications, native and Wasm | None |
+
+The checker job reads the checker files from the last SDK release, so it does not build Rascal with
+Maven. The comparison with 18 projects has no equivalent here.

@@ -140,6 +140,11 @@ the number of library builds. On a larger machine, set `RASCAL_BUILD_MEMORY`, fo
 each run of `random_programs.py`. A random program can run for a very long time. `run.py`
 stops it after 300 seconds.
 
+## GitHub Actions
+
+`.github/workflows/compiler-checks.yml` runs the comparisons on a manual request (D75). It does not
+run the browser tests, the Maven tests, or `random_programs.py`. `suites.py --only PART` runs one part.
+
 ## Test files that change
 
 Test runs rewrite `experiments/module-sequences/wasm-terminal.json` and

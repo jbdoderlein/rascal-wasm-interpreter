@@ -78,7 +78,7 @@ def native_executable():
     build = subprocess.run(
         ['cargo', 'build', '--locked', '--release', '--example', 'upstream_tests',
          '--message-format=json-render-diagnostics'],
-        cwd=ROOT, check=True, text=True, stdout=subprocess.PIPE, timeout=600,
+        cwd=ROOT, check=True, text=True, stdout=subprocess.PIPE, timeout=3600,
     )
     for line in build.stdout.splitlines():
         event = json.loads(line)

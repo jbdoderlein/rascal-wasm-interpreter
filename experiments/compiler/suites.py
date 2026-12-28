@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the large suites with and without compiled code, and compare the results.
 
-Use: suites.py [CHECKER_DIRECTORY]
+Use: suites.py [--only checker|upstream|native] [CHECKER_DIRECTORY]
 
 CHECKER_DIRECTORY is `dist/runtime/checker` of an SDK build. Without it, the script does
 not test the checker. This test also needs `references/rascal`. The output files are in
@@ -15,6 +15,7 @@ not test the checker. This test also needs `references/rascal`. The output files
 A difference in a case with the status `resource_limit` in the interpreter is not a
 failure if the case passes in compiled code. Compiled code needs fewer steps.
 """
+import argparse
 import json
 import os
 import re
@@ -94,11 +95,30 @@ def checker(source):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", choices=["checker", "upstream", "native"])
+    parser.add_argument("checker", nargs="?", type=Path)
+    arguments = parser.parse_args()
+    only = arguments.only
+    if only == "checker" and not arguments.checker:
+        parser.error("The checker comparison needs CHECKER_DIRECTORY.")
     OUT.mkdir(parents=True, exist_ok=True)
-    modules = sorted((ROOT / "stdlib").rglob("*.rsc"))
-    if sys.argv[1:]:
-        checker(Path(sys.argv[1]).resolve())
-    translate("stdlib", modules)
+    if arguments.checker and only in (None, "checker"):
+        checker(arguments.checker.resolve())
+    if only != "checker":
+        translate("stdlib", sorted((ROOT / "stdlib").rglob("*.rsc")))
+    if only in (None, "upstream"):
+        compare_upstream()
+    if only in (None, "native"):
+        native(None)
+        native("stdlib")
+    if not only and call(["./scripts/check.sh"], "check", check=False).returncode:
+        failures.append("check.sh")
+    print("failures:", failures or "none")
+    sys.exit(bool(failures))
+
+
+def compare_upstream():
     left, right = upstream(None), upstream("stdlib")
     different = [key for key in left.keys() | right.keys() if left.get(key) != right.get(key)]
     limits = 0
@@ -110,12 +130,6 @@ def main():
             failures.append(f"upstream {key}")
             print("DIFFERENT", key, str(a)[:300], str(b)[:300], sep="\n  ")
     print(f"upstream tests: {len(left)} records, {len(different)} different, {limits} of them only by budget", flush=True)
-    native(None)
-    native("stdlib")
-    if call(["./scripts/check.sh"], "check", check=False).returncode:
-        failures.append("check.sh")
-    print("failures:", failures or "none")
-    sys.exit(bool(failures))
 
 
 if __name__ == "__main__":

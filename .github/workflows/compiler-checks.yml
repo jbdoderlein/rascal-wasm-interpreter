@@ -1,0 +1,127 @@
+name: Compiler checks
+
+# Compares compiled Rascal code with the interpreter. Only a manual request starts it. See D75.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # One rustc needs about 8.5 GB for the compiled library. The wrapper starts only one at a time.
+  RUSTC_WRAPPER: ${{ github.workspace }}/experiments/compiler/heavy-rustc.sh
+
+jobs:
+  library:
+    name: Compiled library, ${{ matrix.part }} tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [upstream, native]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare the results with and without compiled code
+        run: |
+          set -o pipefail
+          python3 experiments/compiler/suites.py --only ${{ matrix.part }} | tee result.txt
+      - name: Write the summary
+        if: always()
+        run: (echo '```'; tail -n 40 result.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suites-${{ matrix.part }}
+          path: |
+            target/suites/*.log
+            target/suites/*.json
+
+  checker:
+    name: Compiled Rascal checker
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Get the checker, its tests, and TypePal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p target/sdk references/rascal experiments/checker-feasibility/build/typepal
+          gh release download --pattern 'rascal-wasm-runtime-*.tar.gz' --output target/sdk.tar.gz
+          tar -xzf target/sdk.tar.gz -C target/sdk
+          revision=$(python3 -c "import json; print(json.load(open('stdlib/provenance.json'))['revision'])")
+          git -C references/rascal init -q
+          git -C references/rascal fetch -q --depth 1 https://github.com/usethesource/rascal.git "$revision"
+          git -C references/rascal checkout -q FETCH_HEAD
+          version=$(sed -n "s/^TYPEPAL_VERSION *= *'\(.*\)'.*/\1/p" experiments/checker-feasibility/prepare.py)
+          curl -sSfLo target/typepal.jar \
+            "https://releases.usethesource.io/maven/org/rascalmpl/typepal/$version/typepal-$version.jar"
+          python3 -m zipfile -e target/typepal.jar target/typepal
+          mv target/typepal/analysis experiments/checker-feasibility/build/typepal/
+      - name: Compare the interpreted and the compiled checker
+        run: |
+          set -o pipefail
+          checker=$(dirname "$(find target/sdk -path '*/checker/workspace.json')")
+          python3 experiments/compiler/suites.py --only checker "$checker" | tee result.txt
+      - name: Write the summary
+        if: always()
+        run: (echo '```'; tail -n 40 result.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suites-checker
+          path: target/suites/*.log
+
+  programs:
+    name: Compiled programs and applications
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89.0
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare modules with many language constructs
+        run: |
+          set -o pipefail
+          python3 experiments/compiler/differential/run.py | tee -a result.txt
+          python3 experiments/compiler/library/run.py | tee -a result.txt
+      - name: Compare standalone programs, native and Wasm
+        run: |
+          set -o pipefail
+          cargo build --locked --release --bin rascal --example compile_program
+          inputs=experiments/compiler/standalone/inputs
+          mkdir -p programs
+          for name in $(sed -n '/^CASES/,/^]/s/^    ("\([A-Za-z]*\)".*/\1/p' experiments/compiler/standalone/check.py | sort -u); do
+            ./scripts/compile-standalone.sh -O1 "programs/$name" "$inputs/$name.rsc" "$inputs"
+            case $name in Failure|Position|Extension) continue ;; esac
+            ./scripts/compile-standalone.sh --wasm -O1 "programs/$name.wasm" "$inputs/$name.rsc" "$inputs"
+          done
+          python3 experiments/compiler/standalone/check.py "$PWD/target/release/rascal" \
+            "$PWD/target/release/examples/compile_program" \
+            "$PWD/programs/{}" "$PWD/programs/{}.wasm" | tee -a result.txt
+      - name: Compare Salix applications
+        run: |
+          set -o pipefail
+          cargo build --locked --release --features browser-salix --target wasm32-unknown-unknown --lib
+          node experiments/compiler/standalone/content.cjs build -Os applications
+          node experiments/compiler/standalone/content.cjs compare \
+            target/wasm32-unknown-unknown/release/rascal_wasm_interpreter.wasm applications | tee -a result.txt
+      - name: Write the summary
+        if: always()
+        run: (echo '```'; tail -n 80 result.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
