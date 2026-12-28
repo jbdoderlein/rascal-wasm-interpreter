@@ -57,7 +57,7 @@ mod output {
                 Err(diagnostic) => rejected.push(diagnostic),
             }
         }
-        let (code, functions, _) = generate(&modules, false);
+        let (code, functions, _) = generate(&modules, false, &Searched::new());
         CompiledCode {
             code,
             functions,
@@ -65,17 +65,21 @@ mod output {
         }
     }
 
+    /// For the module and the offset of a function: the names that the function finds at run time.
+    pub(super) type Searched = BTreeMap<(String, usize), BTreeSet<Ident>>;
+
     /// `standalone`: also report and compile the code outside functions that the evaluator
     /// runs in the interpreter.
     pub(super) fn generate(
         modules: &[(ModuleSource, Module)],
         standalone: bool,
+        searched: &Searched,
     ) -> (String, Vec<FunctionReport>, Vec<Ready>) {
         let mut table = String::from("pub(crate) static MODULES: &[CompiledModule] = &[\n");
         let mut output = Output::default();
         for (index, (input, module)) in modules.iter().enumerate() {
             let source = crate::Source::new(&input.source, &input.code);
-            output.functions(&source, module, index, jobs(module, standalone));
+            output.functions(&source, module, index, jobs(module, standalone), searched);
             let entries = std::mem::take(&mut output.entries);
             // An image refers to a module by its position.
             if !standalone && entries.iter().all(BTreeMap::is_empty) {
@@ -113,7 +117,14 @@ mod output {
         constants: Vec<Ready>,
     }
     impl Output {
-        fn functions(&mut self, source: &crate::Source, module: &Module, index: usize, jobs: Jobs) {
+        fn functions(
+            &mut self,
+            source: &crate::Source,
+            module: &Module,
+            index: usize,
+            jobs: Jobs,
+            searched: &Searched,
+        ) {
             let mut inner = Jobs {
                 jobs: Vec::new(),
                 standalone: jobs.standalone,
@@ -135,7 +146,9 @@ mod output {
                 let mut values = Vec::new();
                 self.count += 1;
                 let name = format!("f{index}_{}", self.count);
-                match emit::function(source, job, &name, jobs.standalone) {
+                let searched = searched.get(&(module.name.clone(), span.start));
+                let searched = searched.cloned().unwrap_or_default();
+                match emit::function(source, job, &name, jobs.standalone, searched) {
                     Ok(compiled) => {
                         let mut constants: Vec<_> =
                             compiled.names.iter().map(Ident::as_str).collect();
@@ -173,7 +186,7 @@ mod output {
                 self.reports.push(report);
             }
             if !inner.jobs.is_empty() {
-                self.functions(source, module, index, inner);
+                self.functions(source, module, index, inner, searched);
             }
         }
     }

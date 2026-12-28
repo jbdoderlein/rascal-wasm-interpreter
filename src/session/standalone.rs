@@ -6,7 +6,7 @@ use crate::image::{record, Stored};
 /// The initialization of the variables of one module.
 struct Initialization {
     scope: usize,
-    source: Source,
+    source: Arc<Source>,
     /// The variables that this module inherits, in the order of its `extend` declarations.
     inherited: Vec<(usize, Vec<Ident>)>,
     declarations: Vec<Stmt>,
@@ -92,7 +92,7 @@ mod store {
                 }
                 initializations.push(Initialization {
                     scope: *scope,
-                    source: Source::new(&modules[at].0.source, &*blanks[at]),
+                    source: Source::new(&modules[at].0.source, &*blanks[at]).into(),
                     inherited,
                     declarations,
                 });
@@ -440,7 +440,8 @@ mod run {
             if module.declarations.is_empty() {
                 return Ok(());
             }
-            let mut e = self.enter(module.source, module.scope, interrupt);
+            let mut e = self.enter(Source::new("", ""), module.scope, interrupt);
+            e.source = module.source;
             let result = module.declarations.iter().try_for_each(|statement| {
                 let StmtKind::Declare(ty, variables) = &statement.kind else {
                     unreachable!("The image contains only declarations of variables.")
@@ -451,5 +452,70 @@ mod run {
             output.push_str(&e.output);
             result.map_err(|error| error.into_diagnostic(&e.source))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::image::{Reader, Writer};
+
+    fn image(scopes: &crate::scopes::Scopes) -> Writer {
+        let mut writer = Writer::default();
+        scopes.write(&mut writer);
+        writer
+    }
+    /// The program reads the scopes that the compiler wrote.
+    #[test]
+    fn scopes_are_equal_after_a_read() {
+        let module = |name: &str, code: &str| ModuleSource {
+            source: format!("test:///{name}.rsc"),
+            code: format!("module {name}\n{code}"),
+        };
+        let sources = [
+            module(
+                "C",
+                "extend B; import A; import String;
+                data E(int size = 0) = sub(E l, E r) | many(set[Q] qs, bool mark = true);
+                int eval(sub(E l, E r), bool b = false) = eval(l) - eval(r);
+                tuple[P, loc] pair(rel[str, Text] r: {<\"é\", _>}, int n ...) = <<1, 2>, |a:///|>;",
+            ),
+            module(
+                "B",
+                "extend A; import ParseTree;
+                alias Text = list[str];
+                data E = add(E l, E r, Text notes = [\"a\"]);
+                data Q = q() | q(int);
+                private int eval(add(E l, E r)) = eval(l) + eval(r);
+                str show((I)`<I i>x`) = \"<i>\" when true;",
+            ),
+            module(
+                "A",
+                "lexical I = [0-9]+ !>> [0-9] | \"x\"; start syntax S = left S \"+\" S > I;
+                layout L = [\\ \\n]*;
+                alias P = tuple[int x, int y];
+                data E(str label = \"\") = lit(int n);
+                @memo int eval(lit(int n)) = n;
+                default int eval(E e) { throw e; }",
+            ),
+        ];
+        let mut session = Session::new();
+        let result = session.evaluate_workspace_with_interrupt(
+            "test:///run",
+            "",
+            &sources[0].source,
+            &sources,
+            &|| false,
+        );
+        let diagnostic = result.result.diagnostic;
+        assert!(diagnostic.is_none(), "{diagnostic:?}");
+        let writer = image(&session.scopes);
+        let natives = writer.natives.leak();
+        let mut reader = Reader::new(writer.data.clone().leak(), natives);
+        let copy = crate::scopes::Scopes::read(&mut reader);
+        assert!(
+            image(&copy).data == writer.data,
+            "The images are different."
+        );
     }
 }

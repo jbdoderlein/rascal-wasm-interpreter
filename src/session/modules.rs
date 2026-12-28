@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::command::{Module, ModuleVisibility};
+use crate::image::{Reader, Stored, Writer};
 use crate::name::Name;
 use std::cell::RefCell;
 use std::collections::{hash_map::Entry, HashMap};
@@ -33,7 +34,7 @@ pub(crate) struct ModuleEnvironment {
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
 }
 /// Make the value of a binding in a base module belong to the scope that extends it.
-pub(super) fn inherit(name: Ident, value: &mut Value, scope: usize) {
+pub(crate) fn inherit(name: Ident, value: &mut Value, scope: usize) {
     match value {
         Value::Function(functions) => {
             for function in functions {
@@ -58,15 +59,28 @@ pub(super) fn inherit(name: Ident, value: &mut Value, scope: usize) {
         _ => {}
     }
 }
-crate::image::record!(ModuleEnvironment {
-    imports,
-    extensions,
-    datatypes,
-    aliases,
-    visible_types,
-    local_types,
-    grammar
-});
+impl Stored for ModuleEnvironment {
+    fn write(&self, w: &mut Writer) {
+        self.imports.write(w);
+        self.extensions.write(w);
+        w.table(&self.datatypes);
+        w.table(&self.aliases);
+        self.visible_types.write(w);
+        self.local_types.write(w);
+        self.grammar.write(w);
+    }
+    fn read(r: &mut Reader) -> Self {
+        Self {
+            imports: Stored::read(r),
+            extensions: Stored::read(r),
+            datatypes: r.table(),
+            aliases: r.table(),
+            visible_types: Stored::read(r),
+            local_types: Stored::read(r),
+            grammar: Stored::read(r),
+        }
+    }
+}
 
 impl ModuleEnvironment {
     /// The tables that decide what a type name means.
@@ -804,16 +818,19 @@ impl Session {
         )
     }
 
-    /// A module that uses the functions of `module`, and a name in it that these functions
+    /// Each module that uses the functions of `module`, and a name in it that these functions
     /// must not find: a variable with a name of `absent[0]`, or any value with a name of
     /// `absent[1]`. The module itself and each module that extends it use the functions.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn name_conflict(
+    pub(crate) fn name_conflicts(
         &self,
         module: &str,
         absent: &[Vec<Ident>; 2],
-    ) -> Option<(String, Ident)> {
-        let modules = &self.module.as_ref()?.modules;
+    ) -> Vec<(String, Ident)> {
+        let Some(loaded) = &self.module else {
+            return Vec::new();
+        };
+        let modules = &loaded.modules;
         let extends = |mut pending: Vec<usize>| {
             let mut seen = BTreeSet::new();
             while let Some(id) = pending.pop() {
@@ -830,14 +847,17 @@ impl Session {
         modules
             .iter()
             .filter(|(_, id)| extends(vec![**id]))
-            .find_map(|(owner, id)| {
+            .flat_map(|(owner, id)| {
                 let find = |names: &[Ident], variables| {
-                    let mut names = names.iter().copied();
-                    names.find(|name| self.scopes.lookup(*id, *name, variables).is_some())
+                    let names = names.iter().copied();
+                    names
+                        .filter(|name| self.scopes.lookup(*id, *name, variables).is_some())
+                        .collect::<Vec<_>>()
                 };
-                let name = find(&absent[0], true).or_else(|| find(&absent[1], false))?;
-                Some((owner.clone(), name))
+                let names = [find(&absent[0], true), find(&absent[1], false)].concat();
+                names.into_iter().map(|name| (owner.clone(), name))
             })
+            .collect()
     }
 
     pub fn evaluate_workspace_with_interrupt(
@@ -1351,7 +1371,7 @@ impl Session {
                                 ty: if schema.parameters.is_empty() {
                                     Type::Named(name.into())
                                 } else {
-                                    Type::Applied(name.into(), schema.parameters)
+                                    Type::Applied(name.into(), schema.parameters.into())
                                 },
                             }
                             .into(),
@@ -1368,7 +1388,7 @@ impl Session {
                                     } else {
                                         Type::Applied(
                                             name.clone().into(),
-                                            schema.parameters.clone(),
+                                            schema.parameters.clone().into(),
                                         )
                                     },
                                 }
@@ -1393,7 +1413,7 @@ impl Session {
                             ty: if parameters.is_empty() {
                                 Type::Named(identity.into())
                             } else {
-                                Type::Applied(identity.into(), parameters.clone())
+                                Type::Applied(identity.into(), parameters.clone().into())
                             },
                         }
                         .into(),
@@ -1683,9 +1703,9 @@ impl Session {
                         format!("{name}::{local}").into(),
                         Alias {
                             parameters: vec![],
-                            ty: Type::Syntax(crate::grammar_values::SyntaxType::Sort(
-                                local.to_string(),
-                            )),
+                            ty: Type::Syntax(
+                                crate::grammar_values::SyntaxType::Sort(local.to_string()).into(),
+                            ),
                         }
                         .into(),
                     );
@@ -1697,7 +1717,7 @@ impl Session {
                             ty: if schema.parameters.is_empty() {
                                 Type::Named(*local)
                             } else {
-                                Type::Applied(*local, schema.parameters.clone())
+                                Type::Applied(*local, schema.parameters.clone().into())
                             },
                         }
                         .into(),
@@ -1976,17 +1996,23 @@ impl Evaluator<'_> {
         }
         Ok(())
     }
-    pub(super) fn imported_function(&self, name: Ident) -> Option<TypedValue> {
-        let mut cursor = Some(self.scope);
-        let mut alternatives = Vec::new();
-        let mut external = false;
+    /// The library adds alternatives to a function with this name: `Type::typeOf`, and the
+    /// functions on collections.
+    pub(super) fn native_alternatives(&self, name: Ident) -> (bool, bool) {
         let type_of = name == "typeOf"
             && super::library::module_available("Type", None, &self.session.imports);
-        let native_overloads = matches!(
+        let collections = matches!(
             name.as_str(),
             "isEmpty" | "delete" | "domain" | "range" | "invert" | "index" | "split"
         ) || matches!(name.as_str(), "min" | "max")
             && self.session.imports.contains("util::Math");
+        (type_of, collections)
+    }
+    pub(super) fn imported_function(&self, name: Ident) -> Option<TypedValue> {
+        let mut cursor = Some(self.scope);
+        let mut alternatives = Vec::new();
+        let mut external = false;
+        let (type_of, native_overloads) = self.native_alternatives(name);
         while let Some(id) = cursor {
             let scope = self.session.scopes.get(id);
             if external {

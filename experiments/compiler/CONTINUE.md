@@ -28,12 +28,19 @@ worktree and its own files. Review the work of an agent before the merge.
 
 ## Next steps
 
-### 1. Compare the checker again
+### 1. The compiled checker
 
-`compiler-closures` is reviewed and merged. The random programs, the upstream tests, and a
-review found eleven errors in it. All are corrected, or are in the limits in `README.md`. The
-checker comparison of `suites.py` did not run after this, because its files were not on the
-machine.
+The pinned Rascal checker compiles as a standalone program, native and Wasm. The comparison has
+918 cases and 1,038 checks. Linked and standalone programs had no difference from the
+interpreter. A check of the merged source with `-O1` and 160 of these cases also had none.
+`checker/README.md` has the commands, the numbers, and the profile.
+
+- In Chromium, the first result comes 28 to 47 % sooner than in the interpreter, and the next checks
+  of large modules need 37 to 41 % less time (`checker/README.md`).
+- The Wasm file has 13.0 MB, or 3.4 MB after gzip. The first version had 29.6 MB, or 7.7 MB. The
+  interpreter with its two prepared files needs 3.7 MB after gzip.
+
+The checker is not a part of the SDK. The user must decide D73 first.
 
 ### 2. Standalone programs
 
@@ -67,14 +74,40 @@ Open points:
   that uses a private function is thus an error, and an import can compete with a function of
   the module. An entry function in a copy of the application module is exact and simpler. It
   changes D71, so the user must confirm it.
-- **Time of one event.** The compiled Rascal code is only about 6 % of the time. Each request
-  compiles the regular expressions of `webApp` again (8 to 20 %). A cache is the first step.
+- **Time of one event.** An event needs 37 to 50 % less time than before the studies (below). The
+  other costs are divided over many operations.
+- **Allocator.** The branch `compiler-allocator` makes events 6 to 9 % faster, with `unsafe`
+  code. The user must decide.
 - Errors of a published application show the `file://` paths of the build machine.
 
-### 4. Later
+### 4. Studies of speed and size
 
-- Browser tests before the next SDK release. They did not run in this work.
-- Measure the Wasm size and time of the compiled checker again.
+These branches are reviewed and merged. Each has a README with its numbers and rules:
+
+- `speed`: caches for regular expressions, resolved names, and type names.
+- `values`: types that share their parts, and fewer copies of values.
+- `calls`: an index for the alternatives of a function, and prepared grammars that stay.
+- `callee`: nested functions, elements, keyword defaults, `size`, and lists without copies.
+- `image`: smaller data of a standalone program. The checker starts in 154 ms in place of 254 ms.
+- `size`: smaller generated code. After a change of `emit.rs`, run new seeds of
+  `random_programs.py`, because `agree` does not find each error.
+
+`content.cjs measure`, Wasm `-Os`, median event in milliseconds. "Before" is `b547053`:
+
+| Application | Interpreter now | Compiled before | Compiled now | gzip before, MB | gzip now, MB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Counter | 1.31 | 1.69 | 0.84 to 1.07 | 1.26 | 1.17 |
+| Plain QL | 4.01 | 4.29 | 2.44 | 1.33 | 1.20 |
+| `state-studio` | 10.9 | 10.2 | 6.20 | 1.58 | 1.30 |
+
+After the last merge, these checks passed: all parts of `suites.py`, 102 modules of `agree` and of
+`random_programs.py`, the 20 applications, seven long runs against the interpreter of `b547053`,
+and most browser tests in Chromium. The Maven plugin tests last ran before `calls`. In 25 upstream records
+the interpreter reaches the step limit and the compiled code passes.
+
+### 5. Later
+
+- Run the browser tests, the Maven tests, and Firefox again before the next SDK release.
 
 ## Prepare a machine
 

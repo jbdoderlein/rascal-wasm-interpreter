@@ -3,9 +3,9 @@
 D70 in `docs/DECISIONS.md` describes the architecture.
 
 ```sh
-./scripts/compile-standalone.sh [-O3 | -Os] OUTPUT MODULE.rsc [SOURCE_DIRECTORY]...
-./scripts/compile-standalone.sh --wasm [-O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
-./scripts/compile-standalone.sh --application EXPRESSION [-O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
+./scripts/compile-standalone.sh [-O1 | -O3 | -Os] OUTPUT MODULE.rsc [SOURCE_DIRECTORY]...
+./scripts/compile-standalone.sh --wasm [-O1 | -O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
+./scripts/compile-standalone.sh --application EXPRESSION [-O1 | -O3 | -Os] OUTPUT.wasm MODULE.rsc [SOURCE_DIRECTORY]...
 ```
 
 The third form makes a [Salix application](#salix-applications) for the browser host.
@@ -50,13 +50,16 @@ after the removal.
 
 - A program that evaluates Rascal code from text (`util::Eval`) is an error.
 - If a program reads the text of a library module at run time, it stops with a message.
+  The build variable `RASCAL_TEXTS` can keep selected texts for an
+  [experiment](../checker/README.md).
 - If a function assigns a module variable before the initialization of that variable, the
   program stops with an internal error. The interpreter makes a local variable.
+- If an extending module declares the name of a local variable, the function finds this name
+  at run time. The function is then slower.
 - These constructs have no translation:
   - a jump out of an operand of `<==>`, if an operand contains a pattern;
   - a jump out of the target of an assignment or out of an expression in a string pattern;
-  - a `return` or a `fail` in an initial value outside a function;
-  - a name of a local variable that an extending module declares.
+  - a `return` or a `fail` in an initial value outside a function.
 
 ## Salix applications
 
@@ -153,7 +156,7 @@ Counter, plain QL, and `Notes.rsc` were equal. `STUDIO=DIRECTORY` adds the appli
 
 ## Size and time
 
-`-O3` selects speed and `-Os` selects small size. The default is `-O3` for a native program
+`-O1` is a [quick build](#quick-build) for development. `-O3` selects speed and `-Os` selects small size. The default is `-O3` for a native program
 and `-Os` for Wasm. Both use LTO, one codegen unit, `strip`, and `panic=abort`. `Shapes`
 uses data types, patterns, a loop, and a reducer. `Calculator` has its own syntax, so its
 executable contains the grammar parser.
@@ -190,6 +193,23 @@ python3 experiments/compiler/standalone/times.py RASCAL OUTPUT PROGRAM...
 ```
 
 `PROGRAMS` contains one output directory of `compile_program` for each program.
+
+### Quick build
+
+`-O1` uses many codegen units, no link-time optimization, and the incremental mode of Cargo. The
+behavior of the program is the same. These are results for plain QL in Wasm:
+
+| | `-Os` | `-O1` |
+| --- | ---: | ---: |
+| First build of the program, without the build of the compiler | 57 s | 28 s |
+| Build after an edit of one function | 57 s | 7 to 9 s |
+| File, gzip | 1.33 MB | 1.40 MB |
+| Start | 29 ms | 34 ms |
+| One event | 4.3 ms | 5.7 ms |
+
+With `-O1`, one event is not faster than in the interpreter (5.8 ms). Use `-Os` or `-O3` for a
+release. `-O1` uses level 3 of the Rust compiler, because level 1 makes a larger and slower
+file in the same time.
 
 ### Applications
 

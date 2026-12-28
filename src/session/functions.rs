@@ -159,7 +159,7 @@ impl Evaluator<'_> {
                 ),
                 (
                     "List",
-                    Type::Tuple(vec![list.clone(), list.clone()]),
+                    Type::Tuple(vec![list.clone(), list.clone()].into()),
                     vec![list],
                     NativeBinding::CollectionSplit,
                 ),
@@ -656,48 +656,31 @@ impl Evaluator<'_> {
             Value::Constructor(declaration) => self.construct(declaration, args, keywords, span),
             Value::Function(alternatives) => {
                 self.check_stack(span)?;
-                // Constructor-dispatched alternatives precede other primary alternatives.
-                let priority = |f: &FunctionCandidate| {
-                    (
-                        f.is_default,
-                        f.parameters
-                            .iter()
-                            .position(|p| pattern_has_constructor(&p.pattern))
-                            .unwrap_or(usize::MAX),
-                    )
-                };
-                let production = args
-                    .first()
-                    .and_then(|argument| super::concrete::tree_application(&argument.value))
-                    .map(|(production, _)| crate::entries::hash_of(production));
-                // AbstractPatternDispatchedFunction selects by the constructor
-                // name of the first argument. ConcretePatternDispatchedFunction selects by
-                // its production. Select before the sort: a large overload set then
-                // sorts only a few alternatives.
-                let selected = |f: &&FunctionCandidate| {
-                    let constructor = match (f.parameters.first(), args.first()) {
-                        (Some(formal), Some(actual)) => {
-                            formal.varargs || !different_constructor(&formal.pattern, &actual.value)
+                let selection = self.selection(&alternatives, &args);
+                let (new, known);
+                let choices: &[dispatch::Choice] = match &alternatives[..] {
+                    [f] if selection.is_possible(f) => &[(0, 0)],
+                    [_] => &[],
+                    _ => match self.known_choices(&selection) {
+                        Some(choices) => {
+                            known = choices;
+                            &known
                         }
-                        _ => true,
-                    };
-                    constructor
-                        && (f.unresolved_import_order
-                            || !production
-                                .is_some_and(|actual| self.different_production(f, actual)))
+                        None => {
+                            new = self.choices(&selection);
+                            &new
+                        }
+                    },
                 };
-                let (mut several, single);
-                let candidates: &[&FunctionCandidate] = if let [f] = &alternatives[..] {
-                    single = [f];
-                    &single[..usize::from(selected(&f))]
-                } else {
-                    several = alternatives.iter().filter(selected).collect::<Vec<_>>();
-                    if !several.is_sorted_by_key(|f| priority(f)) {
-                        several.sort_by_cached_key(|f| priority(f));
+                let mut selected_again = false;
+                for (_, index) in choices {
+                    let f = &alternatives[*index as usize];
+                    if self.different_production(f, &selection) {
+                        if !std::mem::replace(&mut selected_again, true) {
+                            self.select_again(&selection);
+                        }
+                        continue;
                     }
-                    &several
-                };
-                for f in candidates {
                     let Some(prepared) = self.prepare_function_arguments(f, &args, span) else {
                         continue;
                     };
@@ -903,21 +886,6 @@ impl Evaluator<'_> {
         Ok(value)
     }
     // Argument packing and type inference finish before the function body starts.
-    /// Tell if the first pattern has another production than the argument. An
-    /// unknown production gives `false`, and the matcher then decides.
-    /// Source: ConcretePatternDispatchedFunction.call.
-    fn different_production(&self, f: &Function, actual: u64) -> bool {
-        f.parameters.first().is_some_and(|formal| {
-            !formal.varargs
-                && matches!(
-                    case_pattern(&formal.pattern).kind,
-                    PatternKind::Concrete(..)
-                )
-                && self
-                    .known_production(&formal.pattern, f.environment)
-                    .is_some_and(|expected| expected != actual)
-        })
-    }
     #[inline(never)]
     fn prepare_function_arguments<'a>(
         &self,
@@ -1038,6 +1006,11 @@ impl Evaluator<'_> {
         keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if name == "size" && keywords.is_empty() {
+            if let Some(result) = self.collection_size(&args, span) {
+                return result;
+            }
+        }
         if let Some(name) = name.strip_prefix("type-schema::") {
             for (datatype, schema) in crate::reification::schemas() {
                 if let Some(fields) = schema.constructors.get(name) {
@@ -1098,7 +1071,7 @@ impl Evaluator<'_> {
             return crate::reification::from_parts(args[0].value.clone(), args[1].value.clone())
                 .map(|value| TypedValue {
                     value,
-                    ty: Type::Applied("type".into(), vec![Type::Value]),
+                    ty: Type::Applied("type".into(), vec![Type::Value].into()),
                 })
                 .map_err(|message| self.semantic(message, span));
         }
@@ -1621,7 +1594,7 @@ pub(super) fn selected_constructor(pattern: &Pattern) -> Option<crate::name::Nam
     }
 }
 
-fn case_pattern(pattern: &Pattern) -> &Pattern {
+pub(super) fn case_pattern(pattern: &Pattern) -> &Pattern {
     match &pattern.kind {
         PatternKind::Becomes(_, _, inner) => inner,
         _ => pattern,
@@ -1637,28 +1610,45 @@ fn is_tree_constructor(name: &str) -> bool {
 }
 
 fn different_constructor(pattern: &Pattern, value: &Value) -> bool {
-    match value {
-        // An abstract pattern also matches a concrete tree by its production label.
-        Value::Data { datatype, .. } if datatype == "Tree" => false,
-        Value::Data { constructor, .. } => pattern
-            .constructor()
-            .is_some_and(|expected| expected != *constructor),
-        Value::Node { name, .. } => pattern
-            .constructor()
-            .is_some_and(|expected| expected != name.as_str()),
-        Value::Integer(_)
-        | Value::Boolean(_)
-        | Value::String(_)
-        | Value::Location(_)
-        | Value::List(_)
-        | Value::Set(_)
-        | Value::Map(_)
-        | Value::Tuple(_) => pattern.constructor().is_some(),
-        _ => false,
+    Subject::of(value).differs(pattern)
+}
+
+/// The part of an argument that a constructor pattern can reject.
+pub(super) enum Subject<'a> {
+    Unknown,
+    Data(crate::name::Name),
+    Node(&'a str),
+    NoConstructor,
+}
+impl<'a> Subject<'a> {
+    pub(super) fn of(value: &'a Value) -> Self {
+        match value {
+            // An abstract pattern also matches a concrete tree by its production label.
+            Value::Data { datatype, .. } if datatype == "Tree" => Self::Unknown,
+            Value::Data { constructor, .. } => Self::Data(*constructor),
+            Value::Node { name, .. } => Self::Node(name),
+            Value::Integer(_)
+            | Value::Boolean(_)
+            | Value::String(_)
+            | Value::Location(_)
+            | Value::List(_)
+            | Value::Set(_)
+            | Value::Map(_)
+            | Value::Tuple(_) => Self::NoConstructor,
+            _ => Self::Unknown,
+        }
+    }
+    pub(super) fn differs(&self, pattern: &Pattern) -> bool {
+        match self {
+            Self::Unknown => false,
+            Self::Data(actual) => pattern.constructor().is_some_and(|name| name != *actual),
+            Self::Node(actual) => pattern.constructor().is_some_and(|name| name != *actual),
+            Self::NoConstructor => pattern.constructor().is_some(),
+        }
     }
 }
 
-fn pattern_has_constructor(p: &Pattern) -> bool {
+pub(super) fn pattern_has_constructor(p: &Pattern) -> bool {
     match &p.kind {
         PatternKind::Constructor(..) | PatternKind::Node(..) => true,
         PatternKind::Becomes(_, _, p) => pattern_has_constructor(p),

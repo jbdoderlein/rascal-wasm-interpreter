@@ -3,8 +3,8 @@
 //! The compiler loads the modules and writes the result: scopes, functions, data types,
 //! aliases, imports, and grammars. The program reads it at its start and has no code that
 //! loads modules. The form is private to one build, because the compiler and the program
-//! come from the same source. Each type writes its fields in order. A shared payload and a
-//! text occur once.
+//! come from the same source. Each type writes its fields in order. Equal shared payloads and
+//! equal texts occur once.
 #![allow(dead_code)] // The compiler writes an image, and only a program reads it.
 use crate::command::*;
 use crate::grammar_values::SyntaxType;
@@ -13,7 +13,7 @@ use crate::shared::Shared;
 use crate::standard_native::NativeBinding;
 use crate::value::{Constructor, Value};
 use crate::{Source, Span};
-use std::any::Any;
+use std::any::{Any, TypeId};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
@@ -25,57 +25,137 @@ pub(crate) trait Stored: Sized {
 #[derive(Default)]
 pub(crate) struct Writer {
     pub data: Vec<u8>,
+    /// The data with the position of each text and payload in place of its first content.
+    /// Equal payloads have equal keys.
+    key: Vec<u8>,
+    /// The start of the last span in the data.
+    start: usize,
+    syntaxes: HashMap<u128, usize>,
     texts: HashMap<String, usize>,
-    payloads: HashMap<*const (), usize>,
+    addresses: HashMap<*const (), usize>,
+    payloads: HashMap<(TypeId, Vec<u8>), usize>,
+    /// The names of each table with the keys of their values.
+    tables: Vec<Box<dyn Any>>,
     /// The generated code contains these as a table.
     pub natives: Vec<NativeBinding>,
     /// The position in the table of compiled modules, and the text, for each source name.
     pub sources: HashMap<String, (usize, String)>,
-    written: Vec<String>,
+}
+/// Compare the content of two values.
+pub(crate) fn equal<T: Stored>(a: &T, b: &T) -> bool {
+    let content = |value: &T| {
+        let mut writer = Writer::default();
+        value.write(&mut writer);
+        writer.data
+    };
+    content(a) == content(b)
+}
+/// Append a number.
+fn put(data: &mut Vec<u8>, mut n: usize) {
+    while n >= 0x80 {
+        data.push(n as u8 | 0x80);
+        n >>= 7;
+    }
+    data.push(n as u8);
 }
 impl Writer {
-    pub fn number(&mut self, mut n: usize) {
-        while n >= 0x80 {
-            self.data.push(n as u8 | 0x80);
-            n >>= 7;
-        }
-        self.data.push(n as u8);
+    pub fn number(&mut self, n: usize) {
+        put(&mut self.data, n);
+        put(&mut self.key, n);
+    }
+    fn bytes(&mut self, bytes: &[u8]) {
+        self.data.extend(bytes);
+        self.key.extend(bytes);
     }
     pub fn text(&mut self, text: &str) {
         if let Some(at) = self.texts.get(text) {
             return self.number(at + 1);
         }
-        self.texts.insert(text.into(), self.texts.len());
-        self.number(0);
-        self.number(text.len());
+        let at = self.texts.len();
+        self.texts.insert(text.into(), at);
+        put(&mut self.data, 0);
+        put(&mut self.data, text.len());
         self.data.extend(text.as_bytes());
+        put(&mut self.key, at + 1);
     }
-    fn payload<T: Stored>(&mut self, payload: &T) {
+    fn payload<T: Stored + 'static>(&mut self, payload: &T) {
         let address = std::ptr::from_ref(payload).cast();
-        if let Some(at) = self.payloads.get(&address) {
+        if let Some(at) = self.addresses.get(&address) {
             return self.number(at + 1);
         }
-        self.number(0);
+        let (data, key, start) = (self.data.len(), self.key.len(), self.start);
+        put(&mut self.data, 0);
         payload.write(self);
-        self.payloads.insert(address, self.payloads.len());
+        let content = (TypeId::of::<T>(), self.key.split_off(key));
+        let next = self.payloads.len();
+        let at = *self.payloads.entry(content).or_insert(next);
+        if at != next {
+            // An equal payload has the same parts, so this content defines nothing.
+            self.data.truncate(data);
+            self.start = start;
+            put(&mut self.data, at + 1);
+        }
+        put(&mut self.key, at + 1);
+        self.addresses.insert(address, at);
+    }
+    /// The tables of most modules have almost the same entries. Write the differences from the
+    /// most similar earlier table. A shared payload must not contain a table: the reader does
+    /// not see the table of a removed equal payload.
+    pub fn table<K: Stored + Ord + Clone + 'static, V: Stored>(&mut self, table: &BTreeMap<K, V>) {
+        type Keys<K> = BTreeMap<K, Vec<u8>>;
+        let tables = std::mem::take(&mut self.tables);
+        let earlier = tables.iter().enumerate();
+        let earlier = earlier.filter_map(|(at, keys)| Some((at, keys.downcast_ref::<Keys<K>>()?)));
+        let base = earlier.min_by_key(|(_, keys)| {
+            let common = table.keys().filter(|name| keys.contains_key(name)).count();
+            table.len() + keys.len() - 2 * common
+        });
+        self.number(base.map_or(0, |(at, _)| at + 1));
+        let mut keys = base.map_or_else(Keys::new, |(_, keys)| keys.clone());
+        for name in keys.keys().filter(|name| !table.contains_key(name)) {
+            self.number(1);
+            name.write(self);
+        }
+        keys.retain(|name, _| table.contains_key(name));
+        for (name, value) in table {
+            let (data, key, start) = (self.data.len(), self.key.len(), self.start);
+            self.number(2);
+            name.write(self);
+            let at = self.key.len();
+            value.write(self);
+            let value = self.key[at..].to_vec();
+            if keys.get(name) == Some(&value) {
+                self.data.truncate(data);
+                self.key.truncate(key);
+                self.start = start;
+            } else {
+                keys.insert(name.clone(), value);
+            }
+        }
+        self.number(0);
+        self.tables = tables;
+        self.tables.push(Box::new(keys));
     }
 }
 
 pub(crate) struct Reader {
     data: &'static [u8],
-    texts: Vec<&'static str>,
+    /// The start of the last span.
+    start: usize,
+    /// Each text, and its entry in the table of names after the first use as a name.
+    texts: Vec<(&'static str, Option<Ident>)>,
     payloads: Vec<Box<dyn Any>>,
-    /// The name, the compiled module, and the text of each source.
-    sources: Vec<(&'static str, Option<usize>, String)>,
+    tables: Vec<Box<dyn Any>>,
     natives: &'static [NativeBinding],
 }
 impl Reader {
     pub fn new(data: &'static [u8], natives: &'static [NativeBinding]) -> Self {
         Self {
             data,
+            start: 0,
             texts: Vec::new(),
             payloads: Vec::new(),
-            sources: Vec::new(),
+            tables: Vec::new(),
             natives,
         }
     }
@@ -96,16 +176,26 @@ impl Reader {
             shift += 7;
         }
     }
-    pub fn text(&mut self) -> &'static str {
+    /// The position of a text.
+    fn text_position(&mut self) -> usize {
         match self.number() {
             0 => {
                 let length = self.number();
                 let text = std::str::from_utf8(self.bytes(length)).expect("The image is valid.");
-                self.texts.push(text);
-                text
+                self.texts.push((text, None));
+                self.texts.len() - 1
             }
-            at => self.texts[at - 1],
+            at => at - 1,
         }
+    }
+    pub fn text(&mut self) -> &'static str {
+        let at = self.text_position();
+        self.texts[at].0
+    }
+    fn name(&mut self) -> Ident {
+        let at = self.text_position();
+        let (text, name) = &mut self.texts[at];
+        *name.get_or_insert_with(|| (*text).into())
     }
     fn payload<T: Stored, P: From<T> + Clone + 'static>(&mut self) -> P {
         match self.number() {
@@ -119,6 +209,33 @@ impl Reader {
                 payload.expect("The image is valid.").clone()
             }
         }
+    }
+    pub fn table<K: Stored + Ord + Clone + 'static, V: Stored + Clone + 'static>(
+        &mut self,
+    ) -> Shared<BTreeMap<K, V>> {
+        let mut table = match self.number() {
+            0 => Shared::default(),
+            at => {
+                let table = self.tables[at - 1].downcast_ref::<Shared<BTreeMap<K, V>>>();
+                table.expect("The image is valid.").clone()
+            }
+        };
+        loop {
+            match self.number() {
+                0 => break,
+                1 => {
+                    let name = K::read(self);
+                    table.remove(&name);
+                }
+                _ => {
+                    let name = K::read(self);
+                    let value = V::read(self);
+                    table.insert(name, value);
+                }
+            }
+        }
+        self.tables.push(Box::new(table.clone()));
+        table
     }
 }
 
@@ -192,7 +309,7 @@ impl Stored for char {
 }
 impl Stored for u128 {
     fn write(&self, w: &mut Writer) {
-        w.data.extend(self.to_le_bytes());
+        w.bytes(&self.to_le_bytes());
     }
     fn read(r: &mut Reader) -> Self {
         Self::from_le_bytes(r.bytes(16).try_into().unwrap())
@@ -200,7 +317,7 @@ impl Stored for u128 {
 }
 impl Stored for i128 {
     fn write(&self, w: &mut Writer) {
-        w.data.extend(self.to_le_bytes());
+        w.bytes(&self.to_le_bytes());
     }
     fn read(r: &mut Reader) -> Self {
         Self::from_le_bytes(r.bytes(16).try_into().unwrap())
@@ -218,7 +335,20 @@ macro_rules! texts {
         })*
     };
 }
-texts!(String, Name, Ident, &'static str);
+texts!(String, &'static str);
+macro_rules! names {
+    ($($ty:ty),*) => {
+        $(impl Stored for $ty {
+            fn write(&self, w: &mut Writer) {
+                w.text(self);
+            }
+            fn read(r: &mut Reader) -> Self {
+                r.name().into()
+            }
+        })*
+    };
+}
+names!(Name, Ident);
 impl<T: Stored> Stored for Option<T> {
     fn write(&self, w: &mut Writer) {
         w.number(self.is_some().into());
@@ -294,7 +424,11 @@ impl<V: Stored> Stored for crate::name_map::NameMap<V> {
         }
     }
     fn read(r: &mut Reader) -> Self {
-        (0..r.number()).map(|_| Stored::read(r)).collect()
+        let count = r.number();
+        let mut map = Self::new();
+        map.reserve(count);
+        map.extend((0..count).map(|_| Stored::read(r)));
+        map
     }
 }
 impl<T: Stored> Stored for crate::entries::Indexed<T> {
@@ -315,15 +449,34 @@ impl<A: Stored, B: Stored> Stored for (A, B) {
     }
 }
 
-record!(Span { start, end });
+impl Stored for Span {
+    /// The start is relative to the last span, and the end is relative to the start. Most
+    /// numbers are then small.
+    fn write(&self, w: &mut Writer) {
+        let distance = self.start as isize - w.start as isize;
+        put(
+            &mut w.data,
+            (distance << 1 ^ distance >> (isize::BITS - 1)) as usize,
+        );
+        put(&mut w.data, self.end - self.start);
+        put(&mut w.key, self.start);
+        put(&mut w.key, self.end);
+        w.start = self.start;
+    }
+    fn read(r: &mut Reader) -> Self {
+        let distance = r.number();
+        let distance = (distance >> 1) as isize ^ -((distance & 1) as isize);
+        let start = r.start.wrapping_add_signed(distance);
+        r.start = start;
+        Self {
+            start,
+            end: start + r.number(),
+        }
+    }
+}
 impl Stored for Source {
     /// The spaces between the declarations are only a number.
     fn write(&self, w: &mut Writer) {
-        if let Some(at) = w.written.iter().position(|name| name == self.name()) {
-            return w.number(at + 1);
-        }
-        w.number(0);
-        w.written.push(self.name().into());
         w.text(self.name());
         let known = w.sources.get(self.name()).cloned();
         let (module, text) = match known {
@@ -338,31 +491,25 @@ impl Stored for Source {
             let end = trimmed.find("    ").unwrap_or(trimmed.len());
             w.number(spaces + 1);
             w.number(end);
-            w.data.extend(&trimmed.as_bytes()[..end]);
+            w.bytes(&trimmed.as_bytes()[..end]);
             rest = &trimmed[end..];
         }
         w.number(0);
     }
     fn read(r: &mut Reader) -> Self {
-        let mut at = r.number();
-        if at == 0 {
-            let name = r.text();
-            let module = Stored::read(r);
-            let mut text = String::new();
-            loop {
-                let spaces = r.number();
-                if spaces == 0 {
-                    break;
-                }
-                text.extend(std::iter::repeat_n(' ', spaces - 1));
-                let length = r.number();
-                text += std::str::from_utf8(r.bytes(length)).expect("The image is valid.");
+        let name = r.text();
+        let module: Option<usize> = Stored::read(r);
+        let mut text = String::new();
+        loop {
+            let spaces = r.number();
+            if spaces == 0 {
+                break;
             }
-            r.sources.push((name, module, text));
-            at = r.sources.len();
+            text.extend(std::iter::repeat_n(' ', spaces - 1));
+            let length = r.number();
+            text += std::str::from_utf8(r.bytes(length)).expect("The image is valid.");
         }
-        let (name, module, text) = &r.sources[at - 1];
-        let source = Self::new(*name, text.clone());
+        let source = Self::new(name, text);
         let _ = source
             .compiled
             .set(module.map(crate::session::compiled::module));
@@ -395,13 +542,13 @@ variants!(SyntaxType {
 });
 impl Stored for Pattern {
     fn write(&self, w: &mut Writer) {
-        self.kind.write(w);
         self.span.write(w);
+        self.kind.write(w);
     }
     fn read(r: &mut Reader) -> Self {
         Self {
-            kind: Stored::read(r),
             span: Stored::read(r),
+            kind: Stored::read(r),
             resolution: Default::default(),
         }
     }
@@ -422,7 +569,7 @@ impl<A: Stored, B: Stored, C: Stored> Stored for (A, B, C) {
         (A::read(r), B::read(r), C::read(r))
     }
 }
-record!(Expr { kind, span });
+record!(Expr { span, kind });
 /// An expression that is not in the image. A program does not evaluate it.
 fn compiled_part() -> ExprKind {
     ExprKind::Statement(Box::new(compiled_statement(Span { start: 0, end: 0 })))
@@ -495,7 +642,12 @@ impl Stored for ExprKind {
                 is_default,
                 body,
             } => {
-                put!(21 syntax, result, parameters, keywords);
+                w.number(21);
+                // The function of the module `Content` has no text.
+                syntax.write(body.span.end > 0, w);
+                result.write(w);
+                parameters.write(w);
+                keywords.write(w);
                 write_guard(guard, w);
                 is_default.write(w);
                 body.span.write(w);
@@ -550,7 +702,7 @@ impl Stored for ExprKind {
                 Self::Interpolated(last.into_iter().collect())
             }
             21 => Self::Lambda {
-                syntax: Stored::read(r),
+                syntax: SyntaxHash::read(r),
                 result: Stored::read(r),
                 parameters: Stored::read(r),
                 keywords: Stored::read(r),
@@ -603,15 +755,15 @@ impl Stored for VisitCase {
     }
 }
 record!(Parameter {
+    span,
     pattern,
-    varargs,
-    span
+    varargs
 });
 record!(KeywordParameter {
+    span,
     ty,
     name,
-    default,
-    span
+    default
 });
 record!(PropertyTags {
     is_test,
@@ -689,7 +841,7 @@ impl Stored for Stmt {
                 is_test,
             } => {
                 w.number(1);
-                syntax.write(w);
+                syntax.write(true, w);
                 result.write(w);
                 name.write(w);
                 parameters.write(w);
@@ -707,7 +859,7 @@ impl Stored for Stmt {
         let kind = match r.number() {
             0 => StmtKind::Declare(Stored::read(r), Stored::read(r)),
             _ => StmtKind::Function {
-                syntax: Stored::read(r),
+                syntax: SyntaxHash::read(r),
                 result: Stored::read(r),
                 name: Stored::read(r),
                 parameters: Stored::read(r),
@@ -724,7 +876,7 @@ impl Stored for Stmt {
         }
     }
 }
-record!(Assignable { kind, span });
+record!(Assignable { span, kind });
 variants!(AssignableKind {
     0 Name(a), 1 Index(a, b), 2 Field(a, b), 3 Tuple(a), 4 Constructor(a, b),
     5 Slice { target, start, second, end }, 6 Default(a, b),
@@ -775,7 +927,26 @@ impl Stored for crate::value::TypeArguments {
         Vec::read(r).into()
     }
 }
-record!(SyntaxHash { 0 });
+impl SyntaxHash {
+    /// `declared`: a module declares the function. Only the image contains its syntax, so a
+    /// number replaces the hash. The runtime also makes the hashes of its own functions.
+    pub fn write(self, declared: bool, w: &mut Writer) {
+        if declared {
+            let next = w.syntaxes.len() + 1;
+            let number = *w.syntaxes.entry(self.0).or_insert(next);
+            w.number(number);
+        } else {
+            w.number(0);
+            w.bytes(&self.0.to_le_bytes());
+        }
+    }
+    pub fn read(r: &mut Reader) -> Self {
+        Self(match r.number() {
+            0 => u128::read(r),
+            number => number as u128,
+        })
+    }
+}
 record!(crate::fields::ConstructorFields {
     common_keywords,
     positional,

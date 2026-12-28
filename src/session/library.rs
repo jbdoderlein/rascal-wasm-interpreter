@@ -140,9 +140,7 @@ pub(super) fn module_available(
 }
 
 pub(super) fn available(name: &str, imports: &BTreeSet<String>) -> bool {
-    let (qualification, name) = name
-        .rsplit_once("::")
-        .map_or((None, name), |(module, member)| (Some(module), member));
+    let (qualification, name) = crate::scopes::qualification(name);
     let exports_in_scope = |module: &str| {
         exports(module, name)
             || module == "ParseTree"
@@ -202,6 +200,30 @@ impl Evaluator<'_> {
         )
     }
 
+    /// `size` of a list, a set, or a map. No other native function has this name for these
+    /// arguments. None: `call_builtin` finds the result or the error.
+    pub(super) fn collection_size(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Option<Result<TypedValue, ExecutionError>> {
+        let [collection] = args else { return None };
+        let (module, size) = match (&collection.value, collection.ty.unlabel()) {
+            (Value::List(items), Type::List(_)) => ("List", items.len()),
+            (Value::Set(items), Type::Set(_)) => ("Set", items.len()),
+            (Value::Map(entries), Type::Map(..)) => ("Map", entries.len()),
+            _ => return None,
+        };
+        module_available(module, None, &self.session.imports).then(|| {
+            self.check(span)?;
+            match module {
+                "List" => require!(self, "List", "size", span),
+                "Set" => require!(self, "Set", "size", span),
+                _ => require!(self, "Map", "size", span),
+            }
+            Ok(TypedValue::plain(Value::Integer(size.into())))
+        })
+    }
     pub(super) fn library_call(
         &mut self,
         name: &str,
@@ -209,9 +231,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
         self.check(span)?;
-        let (qualification, name) = name
-            .rsplit_once("::")
-            .map_or((None, name), |(module, function)| (Some(module), function));
+        let (qualification, name) = crate::scopes::qualification(name);
         let source = self.source.clone();
         let fail = || -> ExecutionError {
             Diagnostic::at(
@@ -560,7 +580,7 @@ impl Evaluator<'_> {
                 }
                 return Ok(set(
                     pairs,
-                    &Type::Tuple(vec![element.clone(), element.clone()]),
+                    &Type::Tuple(vec![element.clone(), element.clone()].into()),
                 ));
             }
             "permutations" => {
@@ -842,7 +862,7 @@ impl Evaluator<'_> {
                 xs.iter()
                     .map(|(k, v)| Value::Tuple(vec![k.clone(), v.clone()].into()))
                     .collect::<Vec<_>>(),
-                &Type::Tuple(vec![key.clone(), value.clone()]),
+                &Type::Tuple(vec![key.clone(), value.clone()].into()),
             )),
             "toRel" => {
                 let value_type = match value.unlabel() {
@@ -867,7 +887,7 @@ impl Evaluator<'_> {
                 }
                 Ok(set(
                     pairs,
-                    &Type::Tuple(vec![key.clone(), value_type.clone()]),
+                    &Type::Tuple(vec![key.clone(), value_type.clone()].into()),
                 ))
             }
             "mapper" => {
@@ -982,7 +1002,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<Type, ExecutionError> {
         if let Type::Function(result, _) = function.ty.unlabel() {
-            let expected = Type::Function(result.clone(), parameters.to_vec());
+            let expected = Type::Function(result.clone(), parameters.to_vec().into());
             if function.ty.is_subtype_of(&expected) && !matches!(result.unlabel(), Type::Void) {
                 return Ok((**result).clone());
             }

@@ -178,15 +178,15 @@ impl Evaluator<'_> {
             })());
         }
         let first = args.first()?;
-        let boolean = self.session.imports.contains("Boolean")
-            && exports("Boolean", name)
+        let boolean = exports("Boolean", name)
+            && self.session.imports.contains("Boolean")
             && qualification.is_none_or(|q| q == "Boolean")
             && (name == "fromString" || matches!(first.value, Value::Boolean(_)));
         if boolean {
             return Some(self.boolean_library(name, args, span));
         }
-        if super::library::module_available("Node", qualification, &self.session.imports)
-            && exports("Node", name)
+        if exports("Node", name)
+            && super::library::module_available("Node", qualification, &self.session.imports)
         {
             if matches!(name, "unsetRec" | "delAnnotationsRec") {
                 return Some(self.unset_recursive_keywords(name, args, span));
@@ -195,8 +195,8 @@ impl Evaluator<'_> {
                 return Some(self.node_library(name, args, span));
             }
         }
-        if self.session.imports.contains("String")
-            && exports("String", name)
+        if exports("String", name)
+            && self.session.imports.contains("String")
             && qualification.is_none_or(|q| q == "String")
         {
             // Shared names still permit List, Set, and Map overloads.
@@ -443,9 +443,7 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, member) = name
-            .rsplit_once("::")
-            .map_or((None, name), |(module, member)| (Some(module), member));
+        let (qualification, member) = crate::scopes::qualification(name);
         if member != "makeNode"
             || !super::library::module_available("Node", qualification, &self.session.imports)
         {
@@ -1247,11 +1245,12 @@ impl Evaluator<'_> {
                 arguments,
                 ..
             } if datatype == "type" => match arguments.as_slice() {
-                [Type::Syntax(CharClass(ranges))]
-                    if !ranges.iter().any(|(start, _)| *start == '\0') =>
-                {
-                    (ranges.as_slice(), true)
-                }
+                [Type::Syntax(symbol)] => match &**symbol {
+                    CharClass(ranges) if !ranges.iter().any(|(start, _)| *start == '\0') => {
+                        (ranges.as_slice(), true)
+                    }
+                    _ => return Err(fail()),
+                },
                 _ => return Err(fail()),
             },
             _ => return Err(fail()),

@@ -9,7 +9,7 @@ use crate::value::Constructor;
 
 fn regular_syntax_symbol(ty: Type) -> Option<SyntaxType> {
     match ty {
-        Type::Syntax(symbol) => Some(symbol),
+        Type::Syntax(symbol) => Some(symbol.into_owned()),
         // SymbolFactory assigns the Tree bound to parameters in syntax symbols.
         Type::Parameter(name, bound) if *bound == Type::Value => Some(SyntaxType::Parameter(name)),
         _ => None,
@@ -40,6 +40,29 @@ impl TypeNames {
         }
         let (_, names) = self.0.get_mut(&tables).unwrap();
         names.insert(Self::key(name), ty);
+    }
+}
+/// The defaults start again when they have this number of constructors.
+const CONSTRUCTORS: usize = 256;
+/// The keyword parameters of a constructor with their types, before the first default that is
+/// not a constant. The span is the current span after the evaluation of the default.
+///
+/// The module of the access and the address of the constructor identify them. The weak reference
+/// keeps the address. A change of the declarations removes all entries (`Resolutions::current`):
+/// a module can declare defaults for the complete datatype. A new environment of a module, with
+/// other imports or types, is also such a change.
+#[derive(Debug)]
+pub(crate) struct ConstantDefaults {
+    _constructor: std::sync::Weak<Constructor>,
+    keywords: Arc<[(Type, Value, Span)]>,
+}
+/// The evaluation has no effect except on the current span, and it has no error.
+fn is_constant(expression: &Expr) -> bool {
+    match &expression.kind {
+        ExprKind::Boolean(_) | ExprKind::Integer(_) | ExprKind::String(_) => true,
+        ExprKind::List(items) | ExprKind::Set(items) => items.is_empty(),
+        ExprKind::Map(items) => items.is_empty(),
+        _ => false,
     }
 }
 impl Evaluator<'_> {
@@ -184,7 +207,7 @@ impl Evaluator<'_> {
         let arguments = args
             .iter()
             .map(|arg| match self.resolve_symbol(arg, span)? {
-                Type::Syntax(symbol) => Ok(symbol),
+                Type::Syntax(symbol) => Ok(symbol.into_owned()),
                 Type::Parameter(parameter, _) => Ok(SyntaxType::Parameter(parameter)),
                 _ => Err(self.error(
                     span,
@@ -193,11 +216,9 @@ impl Evaluator<'_> {
                 )),
             })
             .collect::<Result<Vec<_>, ExecutionError>>()?;
-        Ok(Type::Syntax(SyntaxType::Parameterized(
-            name.to_string(),
-            arguments,
-            lexical,
-        )))
+        Ok(Type::Syntax(
+            SyntaxType::Parameterized(name.to_string(), arguments, lexical).into(),
+        ))
     }
     /// The meaning of a name depends only on the type tables. The session keeps it.
     fn resolve_type_name(&self, name: Name, span: Span) -> Result<Type, ExecutionError> {
@@ -213,7 +234,7 @@ impl Evaluator<'_> {
         self.check_type_visibility(name, span)?;
         let syntax = &self.session.grammar_environment.types;
         if syntax.contains_key(name.as_str()) {
-            return Ok(Type::Syntax(SyntaxType::Sort(name.to_string())));
+            return Ok(Type::Syntax(SyntaxType::Sort(name.to_string()).into()));
         }
         Ok(
             if let Some(alias) = self.session.aliases.get(name.as_str()) {
@@ -270,7 +291,7 @@ impl Evaluator<'_> {
                     || self.check(span),
                     |message| self.error(span, "UnsupportedSyntax", message),
                 )?;
-                Type::Syntax(SyntaxType::CharClass(ranges))
+                Type::Syntax(SyntaxType::CharClass(ranges).into())
             }
             Type::Applied(name, _) if name == "$bag" => {
                 return Err(self.error(
@@ -287,23 +308,21 @@ impl Evaluator<'_> {
             Type::Applied(name, args) if name == "$syntax-alt" => {
                 let mut alternatives = Vec::new();
                 for arg in args {
-                    match self.resolve_type(arg, span)? {
-                        Type::Syntax(SyntaxType::Alternative(nested)) => {
-                            alternatives.extend(nested)
-                        }
-                        Type::Syntax(symbol) => alternatives.push(symbol),
-                        _ => {
-                            return Err(self.error(
-                                span,
-                                "UnexpectedType",
-                                "A syntax alternative requires syntax types.",
-                            ));
-                        }
+                    let Type::Syntax(symbol) = self.resolve_type(arg, span)? else {
+                        return Err(self.error(
+                            span,
+                            "UnexpectedType",
+                            "A syntax alternative requires syntax types.",
+                        ));
+                    };
+                    match symbol.into_owned() {
+                        SyntaxType::Alternative(nested) => alternatives.extend(nested),
+                        symbol => alternatives.push(symbol),
                     }
                 }
                 alternatives.sort();
                 alternatives.dedup();
-                Type::Syntax(SyntaxType::Alternative(alternatives))
+                Type::Syntax(SyntaxType::Alternative(alternatives).into())
             }
             Type::Applied(name, args)
                 if ["$syntax*", "$syntax+", "$syntax?"].contains(&name.as_str())
@@ -318,7 +337,7 @@ impl Evaluator<'_> {
                     ));
                 };
                 Type::Syntax(if name == "$syntax?" {
-                    crate::grammar_values::SyntaxType::Optional(Box::new(inner))
+                    crate::grammar_values::SyntaxType::Optional(Box::new(inner)).into()
                 } else {
                     // Type.Symbol uses a placeholder layout for ordinary type annotations.
                     crate::grammar_values::SyntaxType::Separated(
@@ -328,6 +347,7 @@ impl Evaluator<'_> {
                         )],
                         name == "$syntax+",
                     )
+                    .into()
                 })
             }
             Type::Applied(name, args)
@@ -345,11 +365,14 @@ impl Evaluator<'_> {
                     ));
                 };
                 let layout = SyntaxType::Layouts("LAYOUTNAME".into());
-                Type::Syntax(SyntaxType::Separated(
-                    Box::new(inner),
-                    vec![layout.clone(), separator, layout],
-                    name == "$syntax-seps+",
-                ))
+                Type::Syntax(
+                    SyntaxType::Separated(
+                        Box::new(inner),
+                        vec![layout.clone(), separator, layout],
+                        name == "$syntax-seps+",
+                    )
+                    .into(),
+                )
             }
             Type::Applied(name, args) if name == "start" && args.len() == 1 => {
                 let Type::Syntax(symbol) = self.resolve_type(&args[0], span)? else {
@@ -359,7 +382,9 @@ impl Evaluator<'_> {
                         "A start type requires a syntax type.",
                     ));
                 };
-                Type::Syntax(crate::grammar_values::SyntaxType::Start(Box::new(symbol)))
+                Type::Syntax(
+                    crate::grammar_values::SyntaxType::Start(Box::new(symbol.into_owned())).into(),
+                )
             }
             Type::Applied(name, args) if name == "type" => {
                 if args.len() != 1 {
@@ -369,7 +394,7 @@ impl Evaluator<'_> {
                         "A reified type requires one type argument.",
                     ));
                 }
-                Type::Applied(*name, vec![self.resolve_type(&args[0], span)?])
+                Type::Applied(*name, vec![self.resolve_type(&args[0], span)?].into())
             }
             Type::Applied(name, args) => {
                 self.check_type_visibility(name, span)?;
@@ -408,7 +433,7 @@ impl Evaluator<'_> {
                 if let Some(a) = self.session.aliases.get(name.as_str()) {
                     crate::generics::substitute(&a.ty, &binding)
                 } else {
-                    Type::Applied(*name, args)
+                    Type::Applied(*name, args.into())
                 }
             }
             Type::Label(t, n) => Type::Label(Shared::from(self.resolve_type(t, span)?), *n),
@@ -731,6 +756,10 @@ impl Evaluator<'_> {
         }
         let mut bindings = crate::VecMap::new();
         for ((ty, _), value) in c.fields.iter().zip(&args) {
+            // The type of a large value is expensive. The value gives the same answer.
+            if crate::types::is_first_order(ty) && value.value.matches(ty) {
+                continue;
+            }
             if !crate::generics::match_type(ty, &value.value.ty(), &mut bindings) {
                 return Err(self.error(
                     span,
@@ -812,7 +841,7 @@ impl Evaluator<'_> {
         let ty = if arguments.is_empty() {
             Type::Named(c.datatype)
         } else {
-            Type::Applied(c.datatype, arguments.clone())
+            Type::Applied(c.datatype, arguments.clone().into())
         };
         let char_tree = c.declaration_only && c.name == "char";
         let value = Value::Data {
@@ -820,7 +849,7 @@ impl Evaluator<'_> {
             constructor: c.name,
             arguments: arguments.into(),
             fields: args.into_iter().map(|a| a.value).collect(),
-            keywords: keywords.into_iter().map(|(n, v)| (n, v.value)).collect(),
+            keywords: keywords.map(|v| v.value).into(),
             declaration: Some(c),
         };
         Ok(TypedValue {
@@ -852,6 +881,10 @@ impl Evaluator<'_> {
         name: &str,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if let Some(value) = self.constant_default(&value.value, name) {
+            self.check_stack(span)?;
+            return Ok(value);
+        }
         if let Value::Data {
             datatype,
             arguments,
@@ -941,7 +974,9 @@ impl Evaluator<'_> {
         let environment = self.environment_for_scope(c.environment);
         let saved_environment = environment.map(|x| self.session.replace_environment(x));
         let old_scope = self.scope;
-        self.scope = self.session.scopes.allocate(c.environment);
+        let mark = self.session.scopes.captures.get();
+        let default_scope = self.session.scopes.allocate(c.environment);
+        self.scope = default_scope;
         let old_source = std::mem::replace(&mut self.source, c.source.clone());
         let mut bindings = crate::VecMap::new();
         for (p, a) in c.type_parameters.iter().zip(arguments.iter()) {
@@ -967,15 +1002,11 @@ impl Evaluator<'_> {
             }
             for p in &c.keywords {
                 let ty = self.resolve_type(&p.ty, p.span)?;
-                let v = if let Some(v) = keywords.get(&p.name) {
-                    TypedValue {
-                        value: v.clone(),
-                        ty: v.ty(),
-                    }
-                } else {
-                    self.expr(&p.default)?
+                let value = match keywords.get(&p.name) {
+                    Some(value) => value.clone(),
+                    None => self.expr(&p.default)?.value,
                 };
-                if !v.value.matches(&ty) {
+                if !value.matches(&ty) {
                     return Err(self.error(
                         p.span,
                         "UnexpectedType",
@@ -983,13 +1014,13 @@ impl Evaluator<'_> {
                     ));
                 }
                 if p.name == name {
-                    return Ok(TypedValue { value: v.value, ty });
+                    return Ok(TypedValue { value, ty });
                 }
                 self.insert(
                     p.name,
                     Binding {
                         ty,
-                        value: v.value,
+                        value,
                         inferred: false,
                         callable_declaration: false,
                     },
@@ -1002,6 +1033,7 @@ impl Evaluator<'_> {
             ))
         })();
         self.depth -= 1;
+        self.session.scopes.release(default_scope, mark);
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
@@ -1010,6 +1042,104 @@ impl Evaluator<'_> {
             self.session.replace_environment(x);
         }
         result
+    }
+
+    /// The default value of a keyword parameter, if it and the parameters before it have
+    /// constant defaults. None: `keyword_default` finds the value or the error.
+    fn constant_default(&mut self, value: &Value, name: &str) -> Option<TypedValue> {
+        let Value::Data {
+            keywords,
+            declaration: Some(constructor),
+            ..
+        } = value
+        else {
+            return None;
+        };
+        let caller = self.module_scope().filter(|_| !self.repl_scope())?;
+        let scopes = &self.session.scopes;
+        let key = (caller, Arc::as_ptr(constructor).addr());
+        let declarations = scopes.declarations();
+        let known = |e: &Self| {
+            let mut resolved = e.session.scopes.resolved.borrow_mut();
+            let defaults = resolved.current(declarations).defaults.get(&key)?;
+            Some(defaults.keywords.clone())
+        };
+        let defaults = known(self).or_else(|| {
+            let defaults = self.constant_defaults(constructor, caller);
+            let keywords = defaults.keywords.clone();
+            let known = &mut self.session.scopes.resolved.get_mut().defaults;
+            if known.len() == CONSTRUCTORS {
+                known.clear();
+            }
+            known.insert(key, defaults);
+            Some(keywords)
+        })?;
+        let mut last = None;
+        for (parameter, (ty, default, end)) in constructor.keywords.iter().zip(&*defaults) {
+            let value = keywords.get(&parameter.name);
+            if value.is_some_and(|value| !value.matches(ty)) {
+                return None;
+            }
+            if value.is_none() {
+                last = Some(*end);
+            }
+            if parameter.name == name {
+                // The evaluation of a default also sets the current span.
+                self.current_span = last.unwrap_or(self.current_span);
+                let value = value.unwrap_or(default).clone();
+                return Some(TypedValue {
+                    value,
+                    ty: ty.clone(),
+                });
+            }
+        }
+        None
+    }
+    fn constant_defaults(
+        &mut self,
+        constructor: &Arc<Constructor>,
+        caller: usize,
+    ) -> ConstantDefaults {
+        let environment = self.environment_for_scope(constructor.environment);
+        let scope = self.session.scopes.get(caller);
+        let mut visible = std::iter::once(&caller).chain(scope.imports.values());
+        // A module can also declare defaults for the complete datatype.
+        let shared = visible.any(|id| {
+            let defaults = &self.session.scopes.get(*id).datatype_defaults;
+            defaults.contains_key(constructor.datatype.as_str())
+        });
+        let saved_environment = environment.map(|x| self.session.replace_environment(x));
+        let old_scope = std::mem::replace(&mut self.scope, constructor.environment);
+        let old_source = std::mem::replace(&mut self.source, constructor.source.clone());
+        let old_span = self.current_span;
+        let mut keywords = Vec::new();
+        let typed = |(ty, _): &(Type, String)| self.resolve_type(ty, old_span).is_ok();
+        if !shared && constructor.fields.iter().all(typed) {
+            for parameter in &constructor.keywords {
+                if !is_constant(&parameter.default) {
+                    break;
+                }
+                let Ok(ty) = self.resolve_type(&parameter.ty, parameter.span) else {
+                    break;
+                };
+                match self.expr(&parameter.default) {
+                    Ok(default) if default.value.matches(&ty) => {
+                        keywords.push((ty, default.value, self.current_span));
+                    }
+                    _ => break,
+                }
+            }
+        }
+        self.current_span = old_span;
+        self.source = old_source;
+        self.scope = old_scope;
+        if let Some(x) = saved_environment {
+            self.session.replace_environment(x);
+        }
+        ConstantDefaults {
+            _constructor: Arc::downgrade(constructor),
+            keywords: keywords.into(),
+        }
     }
 
     fn datatype_default_scope(
@@ -1026,16 +1156,17 @@ impl Evaluator<'_> {
             self.module_scope().unwrap_or(self.scope)
         };
         let caller = self.session.scopes.get(scope);
-        let mut scopes = BTreeSet::from([scope]);
-        scopes.extend(caller.imports.values().copied());
-        if repl {
-            scopes.extend(caller.parent);
+        let mut scopes = Vec::new();
+        let visible = std::iter::once(scope).chain(caller.imports.values().copied());
+        for id in visible.chain(caller.parent.filter(|_| repl)) {
+            if let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) {
+                scopes.push((id, fields));
+            }
         }
+        scopes.sort_by_key(|(id, _)| *id);
+        scopes.dedup_by_key(|(id, _)| *id);
         let mut default: Option<(usize, &[crate::scopes::ScopedKeyword])> = None;
-        for id in scopes {
-            let Some(fields) = self.session.scopes.get(id).datatype_defaults.get(datatype) else {
-                continue;
-            };
+        for (id, fields) in scopes {
             if fields.iter().any(|field| field.parameter.name == name) {
                 if let Some((previous_scope, previous_fields)) = default {
                     if !self.equivalent_datatype_defaults(
@@ -1209,7 +1340,9 @@ impl Evaluator<'_> {
         let old_source = self.source.clone();
         let old_types = std::mem::replace(&mut self.type_bindings, bindings);
         let old_dynamic_types = std::mem::take(&mut self.dynamic_type_bindings);
-        self.scope = self.session.scopes.allocate(scope);
+        let mark = self.session.scopes.captures.get();
+        let default_scope = self.session.scopes.allocate(scope);
+        self.scope = default_scope;
         self.depth += 1;
         let result = (|| {
             for field in defaults {
@@ -1244,6 +1377,7 @@ impl Evaluator<'_> {
             unreachable!("The selected module declares this default.")
         })();
         self.depth -= 1;
+        self.session.scopes.release(default_scope, mark);
         self.scope = old_scope;
         self.source = old_source;
         self.type_bindings = old_types;
@@ -1252,5 +1386,55 @@ impl Evaluator<'_> {
             self.session.replace_environment(x);
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_default_for_the_datatype_removes_the_known_defaults() {
+        let mut session = Session::new();
+        let module = crate::ModuleSource {
+            source: "workspace:///M.rsc".into(),
+            code:
+                "module M\ndata D = d(int a = 1);\nint read(D x) = x.a;\nint again() = read(d());"
+                    .into(),
+        };
+        let modules = std::slice::from_ref(&module);
+        let call = |session: &mut Session| {
+            let code = "again();";
+            session
+                .evaluate_workspace_with_interrupt("r", code, &module.source, modules, &|| false)
+                .result
+                .value
+        };
+        assert_eq!(call(&mut session).as_deref(), Some("1"));
+        let is_module = |id: &usize| session.scopes.get(*id).module_name.is_some();
+        let id = (1..).find(is_module).unwrap();
+        let binding = session.scopes.get(id).bindings.get("d".into()).unwrap();
+        let Value::Constructor(constructor) = &binding.value else {
+            unreachable!()
+        };
+        let mut parameter = constructor.keywords[0].clone();
+        parameter.default.kind = ExprKind::Integer("7".into());
+        let source = constructor.source.clone();
+        let constructor = constructor.clone();
+        let defaults = vec![crate::scopes::ScopedKeyword { parameter, source }];
+        // The end of a command removes the entries. In a command, the counter does it.
+        let known = ConstantDefaults {
+            _constructor: Arc::downgrade(&constructor),
+            keywords: Arc::new([]),
+        };
+        let before = session.scopes.declarations();
+        let resolved = session.scopes.resolved.get_mut();
+        resolved.current(before).defaults.insert((id, 0), known);
+        let scope = session.scopes.get_mut(id);
+        scope.add_datatype_defaults("D".into(), defaults);
+        let after = session.scopes.declarations();
+        let resolved = session.scopes.resolved.get_mut();
+        assert!(resolved.current(after).defaults.is_empty());
+        assert_eq!(call(&mut session).as_deref(), Some("7"));
     }
 }

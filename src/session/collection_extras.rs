@@ -416,10 +416,13 @@ impl Evaluator<'_> {
                     self.check(span)?;
                     values.push(Value::Tuple(vec![a, b].into()));
                 }
-                let pair = Type::Tuple(vec![
-                    Type::Label(Shared::from(first_type), "first".into()),
-                    Type::Label(Shared::from(second_type), "second".into()),
-                ]);
+                let pair = Type::Tuple(
+                    vec![
+                        Type::Label(Shared::from(first_type), "first".into()),
+                        Type::Label(Shared::from(second_type), "second".into()),
+                    ]
+                    .into(),
+                );
                 Ok(extra_list(values, &pair))
             }
             "power" | "power1" if args.len() == 1 => {
@@ -698,9 +701,7 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, name) = name
-            .rsplit_once("::")
-            .map_or((None, name), |(module, function)| (Some(module), function));
+        let (qualification, name) = crate::scopes::qualification(name);
         if name != "isSorted"
             || keywords.is_empty()
             || !super::library::module_available("List", qualification, &self.session.imports)

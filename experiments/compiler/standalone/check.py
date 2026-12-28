@@ -27,6 +27,7 @@ CASES = [
     ("Contents", []),
     ("Targets", []),
     ("Leaves", []),
+    ("Extension", []),
 ]
 
 
@@ -52,14 +53,14 @@ for pattern in patterns:
     for name, arguments in CASES:
         path = pattern.replace("{}", name)
         wasm = path.endswith(".wasm")
-        if wasm and (arguments or name in ("Failure", "Position")):
+        if wasm and (arguments or name in ("Failure", "Position", "Extension")):
             continue  # The Wasm program has no arguments.
         if not pathlib.Path(path).exists():
             failed += 1
             print("FAIL", path, "is missing")
             continue
         expected = run([rascal, inputs / f"{name}.rsc", *arguments])
-        if name in ("Overloads", "Variables"):
+        if name in ("Overloads", "Variables", "Extension"):
             expected = run([rascal, "run", "--module", name, "--source", inputs])
         actual = run(["node", here / "run-wasm.mjs", path] if wasm else [path, *arguments])
         ok = expected == actual

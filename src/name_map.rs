@@ -61,7 +61,6 @@ impl<V> NameMap<V> {
             }
         }
     }
-    #[cfg(test)]
     pub fn remove(&mut self, name: Ident) {
         if let Ok(index) = self.find(name) {
             self.0.remove(index);

@@ -27,12 +27,12 @@ pub(crate) enum Type {
     List(Shared<Type>),
     Set(Shared<Type>),
     Map(Shared<Type>, Shared<Type>),
-    Tuple(Vec<Type>),
-    Function(Shared<Type>, Vec<Type>),
+    Tuple(Shared<Vec<Type>>),
+    Function(Shared<Type>, Shared<Vec<Type>>),
     Named(Name),
-    Syntax(crate::grammar_values::SyntaxType),
+    Syntax(Shared<crate::grammar_values::SyntaxType>),
     Parameter(String, Shared<Type>),
-    Applied(Name, Vec<Type>),
+    Applied(Name, Shared<Vec<Type>>),
     /// Only evaluation makes this type. A lookup shares it with each caller.
     #[serde(skip)]
     Overloaded(crate::shared::Shared<Vec<Type>>),
@@ -3580,14 +3580,17 @@ impl Reader<'_> {
             "value" => Type::Value,
             "node" => Type::Node,
             "bracket" => self.ty(c[2]),
-            "empty_symbol" => Type::Syntax(crate::grammar_values::SyntaxType::Empty),
+            "empty_symbol" => Type::Syntax(crate::grammar_values::SyntaxType::Empty.into()),
             form @ ("character_class" | "complemented_class") => {
                 let (name, index) = if form == "complemented_class" {
                     ("$complemented-class", 2)
                 } else {
                     ("$character-class", 0)
                 };
-                Type::Applied(name.into(), vec![Type::Named(self.text(c[index]).into())])
+                Type::Applied(
+                    name.into(),
+                    vec![Type::Named(self.text(c[index]).into())].into(),
+                )
             }
             "symbol_star" | "symbol_plus" | "symbol_optional" => Type::Applied(
                 match self.label(node) {
@@ -3596,7 +3599,7 @@ impl Reader<'_> {
                     _ => "$syntax?",
                 }
                 .into(),
-                vec![self.ty(c[2])],
+                vec![self.ty(c[2])].into(),
             ),
             "symbol_alternative" => {
                 let mut types = vec![self.ty(c[2])];
@@ -3609,7 +3612,7 @@ impl Reader<'_> {
                     }
                     cursor = parts[3];
                 }
-                Type::Applied("$syntax-alt".into(), types)
+                Type::Applied("$syntax-alt".into(), types.into())
             }
             "named" => Type::Named(self.module_name(c[0]).into()),
             "parameter" => Type::Parameter(self.name(c[2]), Shared::from(Type::Value)),
@@ -3617,12 +3620,12 @@ impl Reader<'_> {
             "applied" => {
                 let mut arguments = Vec::new();
                 self.types(c[3], &mut arguments);
-                Type::Applied(self.module_name(c[0]).into(), arguments)
+                Type::Applied(self.module_name(c[0]).into(), arguments.into())
             }
-            "reified" => Type::Applied("type".into(), vec![self.ty(c[4])]),
-            "start_type" => Type::Applied("start".into(), vec![self.ty(c[4])]),
+            "reified" => Type::Applied("type".into(), vec![self.ty(c[4])].into()),
+            "start_type" => Type::Applied("start".into(), vec![self.ty(c[4])].into()),
             "list" => Type::List(Shared::from(self.ty(c[4]))),
-            "bag" => Type::Applied("$bag".into(), vec![self.ty(c[4])]),
+            "bag" => Type::Applied("$bag".into(), vec![self.ty(c[4])].into()),
             "set" => Type::Set(Shared::from(self.ty(c[4]))),
             "field" => self.ty(c[0]),
             "label" => Type::Label(Shared::from(self.ty(c[0])), self.name(c[1]).into()),
@@ -3630,7 +3633,7 @@ impl Reader<'_> {
             "tuple" | "rel" | "lrel" => {
                 let mut fields = Vec::new();
                 self.types(c[4], &mut fields);
-                let tuple = Type::Tuple(fields);
+                let tuple = Type::Tuple(fields.into());
                 match self.label(node) {
                     "rel" => Type::Set(Shared::from(tuple)),
                     "lrel" => Type::List(Shared::from(tuple)),
@@ -3642,7 +3645,7 @@ impl Reader<'_> {
                 if self.label(c[3]) != "empty" {
                     self.types(self.children(c[3])[0], &mut parameters);
                 }
-                Type::Function(Shared::from(self.ty(c[0])), parameters)
+                Type::Function(Shared::from(self.ty(c[0])), parameters.into())
             }
             _ => unreachable!(),
         }
@@ -3661,13 +3664,13 @@ impl Reader<'_> {
                 };
                 return Ok(Type::Applied(
                     operator.into(),
-                    vec![Type::Named(name.into())],
+                    vec![Type::Named(name.into())].into(),
                 ));
             }
             op @ ("*" | "+" | "?") => {
                 return Ok(Type::Applied(
                     format!("$syntax{op}").into(),
-                    vec![self.ty(children[0])],
+                    vec![self.ty(children[0])].into(),
                 ));
             }
             _ => {}
@@ -3677,9 +3680,10 @@ impl Reader<'_> {
         let separator = if self.label(separator_node) == "literal" {
             let raw = separator_parts[0];
             let base = self.decode_string_base(raw)?;
-            Type::Syntax(crate::grammar_values::SyntaxType::Literal(
-                self.remove_string_margins(raw, &base)?,
-            ))
+            Type::Syntax(
+                crate::grammar_values::SyntaxType::Literal(self.remove_string_margins(raw, &base)?)
+                    .into(),
+            )
         } else {
             self.ty(separator_parts[0])
         };
@@ -3690,7 +3694,7 @@ impl Reader<'_> {
         };
         Ok(Type::Applied(
             operator.into(),
-            vec![self.ty(children[2]), separator],
+            vec![self.ty(children[2]), separator].into(),
         ))
     }
     fn concrete_parts(&self, node: NodeId) -> Result<Vec<ConcretePart>, Diagnostic> {
@@ -5492,29 +5496,35 @@ mod tests {
             ("#((int))", Type::Int),
             (
                 "#(int(int))",
-                Type::Function(Shared::from(Type::Int), vec![Type::Int]),
+                Type::Function(Shared::from(Type::Int), vec![Type::Int].into()),
             ),
             (
                 "#type[(int)]",
-                Type::Applied("type".into(), vec![Type::Int]),
+                Type::Applied("type".into(), vec![Type::Int].into()),
             ),
             (
                 "#int(int)",
-                Type::Function(Shared::from(Type::Int), vec![Type::Int]),
+                Type::Function(Shared::from(Type::Int), vec![Type::Int].into()),
             ),
             ("#list[int]", Type::List(Shared::from(Type::Int))),
-            ("#Box[int]", Type::Applied("Box".into(), vec![Type::Int])),
-            ("#type[int]", Type::Applied("type".into(), vec![Type::Int])),
+            (
+                "#Box[int]",
+                Type::Applied("Box".into(), vec![Type::Int].into()),
+            ),
+            (
+                "#type[int]",
+                Type::Applied("type".into(), vec![Type::Int].into()),
+            ),
             ("#Module::T", Type::Named("Module::T".into())),
             (
                 "#A::B::Box[int]",
-                Type::Applied("A::B::Box".into(), vec![Type::Int]),
+                Type::Applied("A::B::Box".into(), vec![Type::Int].into()),
             ),
             (
                 "#type[Box[int]]",
                 Type::Applied(
                     "type".into(),
-                    vec![Type::Applied("Box".into(), vec![Type::Int])],
+                    vec![Type::Applied("Box".into(), vec![Type::Int].into())].into(),
                 ),
             ),
             (
@@ -5557,7 +5567,7 @@ mod tests {
         assert_eq!(field, "symbol");
         assert!(
             matches!(base.kind, ExprKind::Reify(Type::Function(result, args))
-            if *result == Type::Int && args == vec![Type::Int])
+            if *result == Type::Int && args == vec![Type::Int].into())
         );
         let ExprKind::Call(base, arguments) = expression(&parser, "#int(1)").kind else {
             panic!("Expected a call on a type value.");
@@ -5584,12 +5594,12 @@ mod tests {
         for (text, expected) in [
             (
                 "type[int] t;",
-                Type::Applied("type".into(), vec![Type::Int]),
+                Type::Applied("type".into(), vec![Type::Int].into()),
             ),
             ("Module::T t;", Type::Named("Module::T".into())),
             (
                 "A::B::Box[int] t;",
-                Type::Applied("A::B::Box".into(), vec![Type::Int]),
+                Type::Applied("A::B::Box".into(), vec![Type::Int].into()),
             ),
         ] {
             assert!(
@@ -5611,7 +5621,7 @@ mod tests {
         assert!(matches!(expression(&parser, "type[int] t := #int").kind,
             ExprKind::Match(pattern, _, false)
                 if matches!(&pattern.kind, PatternKind::Typed(Type::Applied(name, args), _)
-                    if name == "type" && args == &vec![Type::Int])));
+                    if name == "type" && **args == vec![Type::Int])));
     }
 
     #[test]
@@ -5634,7 +5644,7 @@ mod tests {
         };
         assert!(
             matches!(value.kind, ExprKind::Reify(Type::Applied(name, args))
-            if name == "Box" && args == vec![Type::Int])
+            if name == "Box" && args == vec![Type::Int].into())
         );
         let PatternKind::Constructor(name, args, keywords) = pattern.kind else {
             panic!("Expected the type constructor pattern.");
@@ -5700,7 +5710,7 @@ mod tests {
             ty,
             Type::List(Shared::from(Type::Function(
                 Shared::from(parameters[0].clone()),
-                vec![]
+                vec![].into()
             )))
         );
         let Command::Data {
@@ -6323,6 +6333,7 @@ mod tests {
                 Type::Label(Shared::from(Type::Int), "count".into()),
                 Type::Label(Shared::from(Type::Str), "label".into())
             ]
+            .into()
         );
         assert!(matches!(pattern("1 := 1").kind,
             PatternKind::Literal(value) if matches!(&value.kind, ExprKind::Integer(raw) if raw == "1")));
@@ -7311,15 +7322,15 @@ mod tests {
             ),
             (
                 "tuple[int,bool] xs;",
-                Type::Tuple(vec![Type::Int, Type::Bool]),
+                Type::Tuple(vec![Type::Int, Type::Bool].into()),
             ),
             (
                 "int(int,str) xs;",
-                Type::Function(Shared::from(Type::Int), vec![Type::Int, Type::Str]),
+                Type::Function(Shared::from(Type::Int), vec![Type::Int, Type::Str].into()),
             ),
             (
                 "void() xs;",
-                Type::Function(Shared::from(Type::Void), vec![]),
+                Type::Function(Shared::from(Type::Void), vec![].into()),
             ),
             ("value xs;", Type::Value),
             ("Nat xs;", Type::Named("Nat".into())),
@@ -8004,13 +8015,16 @@ mod tests {
             ),
             (
                 "tuple[int first,list[str] second] m;",
-                Type::Tuple(vec![
-                    Type::Label(Shared::from(Type::Int), "first".into()),
-                    Type::Label(
-                        Shared::from(Type::List(Shared::from(Type::Str))),
-                        "second".into(),
-                    ),
-                ]),
+                Type::Tuple(
+                    vec![
+                        Type::Label(Shared::from(Type::Int), "first".into()),
+                        Type::Label(
+                            Shared::from(Type::List(Shared::from(Type::Str))),
+                            "second".into(),
+                        ),
+                    ]
+                    .into(),
+                ),
             ),
         ] {
             let StmtKind::Declare(ty, _) = statement(&parser, text).kind else {

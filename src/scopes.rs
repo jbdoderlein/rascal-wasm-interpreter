@@ -1,6 +1,7 @@
 //! Own variable scopes and remove unreachable scopes between commands.
 
 use crate::hash::FastMap;
+use crate::image::{Reader, Stored, Writer};
 use crate::name::Ident;
 use crate::{session::Binding, value::Value};
 use std::cell::RefCell;
@@ -228,23 +229,72 @@ crate::image::record!(ScopeExtras {
     import_order,
     import_capacity_known
 });
-crate::image::record!(Scope {
-    parent,
-    root,
-    bindings,
-    extras
-});
-impl crate::image::Stored for Scopes {
-    fn write(&self, w: &mut crate::image::Writer) {
-        self.slots.write(w);
+/// The scopes of the modules that this module extends. The image contains them first.
+fn bases(id: ScopeId, extras: &Option<Box<ScopeExtras>>) -> Vec<ScopeId> {
+    let environment = extras.as_ref().and_then(|e| e.environment.as_ref());
+    let bases = environment.into_iter().flat_map(|e| e.extensions.values());
+    bases.copied().filter(|base| *base < id).collect()
+}
+/// The binding that a module gets from a base.
+fn inherited(name: Ident, binding: &Binding, scope: ScopeId) -> Binding {
+    let mut binding = binding.clone();
+    crate::session::modules::inherit(name, &mut binding.value, scope);
+    binding
+}
+impl Stored for Scopes {
+    /// For each binding of a base, a flag tells if the module has the inherited binding.
+    fn write(&self, w: &mut Writer) {
+        w.number(self.slots.len());
+        for (id, scope) in self.slots.iter().enumerate() {
+            w.number(scope.is_some().into());
+            let Some(scope) = scope else { continue };
+            scope.parent.write(w);
+            scope.root.write(w);
+            scope.extras.write(w);
+            let mut own = scope.bindings.clone();
+            for base in bases(id, &scope.extras) {
+                let names = self.get(base).bindings.iter().map(|(name, binding)| {
+                    let same = own
+                        .get(name)
+                        .is_some_and(|own| crate::image::equal(own, &inherited(name, binding, id)));
+                    if same {
+                        own.remove(name);
+                    }
+                    same
+                });
+                names.collect::<Vec<_>>().write(w);
+            }
+            own.write(w);
+        }
         self.free.write(w);
     }
-    fn read(r: &mut crate::image::Reader) -> Self {
-        Self {
-            slots: Vec::read(r),
-            free: Vec::read(r),
-            ..Self::new()
+    fn read(r: &mut Reader) -> Self {
+        let mut scopes = Self::new();
+        scopes.slots.clear();
+        for id in 0..r.number() {
+            let scope = (r.number() == 1).then(|| {
+                let (parent, root) = Stored::read(r);
+                let extras = Stored::read(r);
+                let mut bindings = Bindings::new();
+                for base in bases(id, &extras) {
+                    let same = Vec::<bool>::read(r);
+                    bindings.reserve(same.len());
+                    let names = scopes.get(base).bindings.iter().zip(same);
+                    let names = names.filter(|(_, same)| *same);
+                    bindings.extend(names.map(|((n, b), _)| (n, inherited(n, b, id))));
+                }
+                bindings.extend(Bindings::read(r));
+                Box::new(Scope {
+                    parent,
+                    root,
+                    bindings,
+                    extras,
+                })
+            });
+            scopes.slots.push(scope);
         }
+        scopes.free = Stored::read(r);
+        scopes
     }
 }
 /// The scope, the name, and the session imports that add native alternatives.
@@ -295,6 +345,12 @@ pub(crate) struct Resolutions {
     pub names: FastMap<(ScopeId, Ident), (Option<Imports>, crate::session::TypedValue)>,
     /// The assumptions of a compiled function, identified by its address.
     pub accepted: FastMap<(ScopeId, usize), bool>,
+    /// The possible alternatives of a function, identified by the address of its
+    /// alternatives and by the module of the call.
+    pub dispatch: FastMap<(usize, Option<ScopeId>), crate::session::dispatch::Dispatch>,
+    /// The constant keyword defaults of a constructor, identified by the module of the access
+    /// and by the address of the constructor.
+    pub defaults: FastMap<(ScopeId, usize), crate::session::declarations::ConstantDefaults>,
 }
 impl Resolutions {
     /// Remove the results of other declarations.
@@ -303,18 +359,33 @@ impl Resolutions {
             self.declarations = declarations;
             self.names.clear();
             self.accepted.clear();
+            self.dispatch.clear();
+            self.defaults.clear();
         }
         self
     }
 }
 /// Split a qualified name into its module and its member. Most names have no
 /// colon, and the search for one character is much cheaper than for two.
+#[inline]
 pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
     if name.as_bytes().contains(&b':') {
-        name.rsplit_once("::")
+        split_at_colon(name)
     } else {
         None
     }
+}
+#[inline(never)]
+fn split_at_colon(name: &str) -> Option<(&str, &str)> {
+    let member = name.bytes().rposition(|byte| byte == b':')? + 1;
+    match name[..member].strip_suffix("::") {
+        Some(module) => Some((module, &name[member..])),
+        None => name.rsplit_once("::"),
+    }
+}
+/// The module, if the name has one, and the member.
+pub(crate) fn qualification(name: &str) -> (Option<&str>, &str) {
+    split_qualified(name).map_or((None, name), |(module, member)| (Some(module), member))
 }
 
 const SPARE_SCOPES: usize = 64;
@@ -664,6 +735,15 @@ mod tests {
         Source, Span,
     };
     use std::sync::Arc;
+    #[test]
+    fn a_name_is_split_at_the_last_separator() {
+        for name in [
+            "", ":", "::", ":::", "::::", "a", "a:b", "a::", "::a", "a::b", "a::b::c", "a::b:c",
+            "a:b::c", "é::ü",
+        ] {
+            assert_eq!(split_qualified(name), name.rsplit_once("::"), "{name}");
+        }
+    }
     #[test]
     fn content_root_keeps_its_callback_until_disposal() {
         let mut scopes = Scopes::new();

@@ -154,7 +154,7 @@ fn names<'a, 'b>(m: &'b Message<'a>, id: u32) -> Result<&'b [&'a str], Error> {
 fn fields(ty: Type) -> Result<Vec<Type>, Error> {
     match ty {
         Type::Void => Ok(Vec::new()),
-        Type::Tuple(fields) => Ok(fields),
+        Type::Tuple(fields) => Ok(fields.into_owned()),
         _ => Err(FIELDS),
     }
 }
@@ -378,7 +378,7 @@ impl Decoder<'_> {
                 }
                 let (datatype, parameters) = match datatype.ok_or(FIELDS)? {
                     Named(name) => (name, Vec::new()),
-                    Applied(name, args) => (name, args),
+                    Applied(name, args) => (name, args.into_owned()),
                     _ => return Err(FIELDS),
                 };
                 let name = text(m, 1)?.ok_or(FIELDS)?;
@@ -425,7 +425,7 @@ impl Decoder<'_> {
                     if args.is_empty() {
                         Named(name)
                     } else {
-                        Applied(name, args)
+                        Applied(name, args.into())
                     }
                 }
                 115 => {
@@ -443,7 +443,7 @@ impl Decoder<'_> {
                         Vec::new()
                     };
                     if labels.is_empty() {
-                        Tuple(members)
+                        Tuple(members.into())
                     } else if labels.len() == members.len() {
                         Tuple(
                             labels

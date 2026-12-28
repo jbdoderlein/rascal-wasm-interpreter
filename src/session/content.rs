@@ -92,24 +92,26 @@ pub(crate) fn callable_type(name: &str) -> Option<Type> {
         }
     }
     match name {
-        "html" | "plainText" => alternatives.push(function(named("Content"), vec![Type::Str])),
-        "file" => alternatives.push(function(named("Content"), vec![Type::Loc])),
-        "plain" => alternatives.push(function(named("Response"), vec![Type::Str])),
+        "html" | "plainText" => {
+            alternatives.push(function(named("Content"), vec![Type::Str].into()))
+        }
+        "file" => alternatives.push(function(named("Content"), vec![Type::Loc].into())),
+        "plain" => alternatives.push(function(named("Response"), vec![Type::Str].into())),
         "response" => {
             for parameters in [
                 vec![Type::Str],
                 vec![named("Status"), Type::Str],
                 vec![Type::Loc],
                 vec![Type::Value],
-                vec![Type::Value, function(Type::Str, vec![Type::Value])],
+                vec![Type::Value, function(Type::Str, vec![Type::Value].into())],
             ] {
-                alternatives.push(function(named("Response"), parameters));
+                alternatives.push(function(named("Response"), parameters.into()));
             }
         }
         "activeViewColumn" | "besideViewColumn" => {
-            alternatives.push(function(Type::Int, vec![]));
+            alternatives.push(function(Type::Int, vec![].into()));
         }
-        "normalViewColumn" => alternatives.push(function(Type::Int, vec![Type::Int])),
+        "normalViewColumn" => alternatives.push(function(Type::Int, vec![Type::Int].into())),
         _ => {}
     }
     match alternatives.as_slice() {
@@ -164,11 +166,14 @@ fn named(name: &str) -> Type {
 fn body_type() -> Type {
     Type::Function(
         Shared::from(Type::Value),
-        vec![Type::Applied("type".into(), vec![Type::Value])],
+        vec![Type::Applied("type".into(), vec![Type::Value].into())].into(),
     )
 }
 fn callback_type() -> Type {
-    Type::Function(Shared::from(named("Response")), vec![named("Request")])
+    Type::Function(
+        Shared::from(named("Response")),
+        vec![named("Request")].into(),
+    )
 }
 fn fields(pos: Vec<(Type, &str)>, keywords: Vec<KeywordParameter>) -> Shared<ConstructorFields> {
     ConstructorFields {
@@ -271,7 +276,7 @@ pub(super) fn schemas() -> BTreeMap<String, Datatype> {
         ),
         keyword(
             "formatter",
-            Type::Function(Shared::from(Type::Str), vec![Type::Value]),
+            Type::Function(Shared::from(Type::Str), vec![Type::Value].into()),
             formatter(),
         ),
     ];
@@ -535,13 +540,13 @@ impl Evaluator<'_> {
         keywords: &crate::VecMap<TypedValue>,
         span: Span,
     ) -> Option<Result<TypedValue, ExecutionError>> {
-        let (qualification, name) = callee
-            .rsplit_once("::")
-            .map_or((None, callee), |(m, n)| (Some(m), n));
+        let (qualification, name) = crate::scopes::qualification(callee);
         // Resolved native bindings carry their origin when a module re-exports them.
         let available = match qualification {
             Some(origin) => module(origin),
-            None => self.session.imports.iter().any(|name| module(name)),
+            None => ["Content", "util::Webserver"]
+                .iter()
+                .any(|name| self.session.imports.contains(*name)),
         };
         if !available {
             return None;
@@ -750,7 +755,10 @@ impl Evaluator<'_> {
                 )
             }
             [value, format]
-                if format.matches(&Type::Function(Shared::from(Type::Str), vec![Type::Value])) =>
+                if format.matches(&Type::Function(
+                    Shared::from(Type::Str),
+                    vec![Type::Value].into(),
+                )) =>
             {
                 let mut options = crate::VecMap::new();
                 options.insert("formatter".into(), format.clone());

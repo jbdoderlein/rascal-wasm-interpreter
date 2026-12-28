@@ -194,3 +194,37 @@ fn ambiguous_input_returns_a_forest() {
     assert!(result.diagnostic.is_none(), "{:?}", result.diagnostic);
     assert!(result.value.unwrap().starts_with("amb("));
 }
+#[test]
+fn a_changed_grammar_makes_the_kept_parsers_invalid() {
+    let mut session = Session::new();
+    // Run each command two times. The second run uses the kept parser.
+    let mut check = |code: &str, expected: &str| {
+        for _ in 0..2 {
+            let result = session.evaluate("test:///parsers", code);
+            let actual = match result.diagnostic {
+                Some(diagnostic) => diagnostic.kind,
+                None => result.value.unwrap_or_default(),
+            };
+            let actual = match actual.starts_with("type(") {
+                true => "a type".into(),
+                false => actual,
+            };
+            assert_eq!(actual, expected, "{code}");
+        }
+    };
+    check("import ParseTree;", "");
+    check("syntax E = \"a\";", "");
+    check("syntax F = \"f\" E;", "");
+    check("\"<[E] \"a\">\";", "\"a\"");
+    check("\"<[F] \"fa\">\";", "\"fa\"");
+    check("[E] \"b\";", "ParseError");
+    check("old = #F;", "a type");
+    check("\"<parse(old, \"fa\")>\";", "\"fa\"");
+    check("syntax E = \"b\";", "");
+    check("\"<[E] \"b\">\";", "\"b\"");
+    check("\"<[F] \"fb\">\";", "\"fb\"");
+    check("\"<parse(#F, \"fb\")>\";", "\"fb\"");
+    // A reified type keeps its own grammar.
+    check("parse(old, \"fb\");", "ParseError");
+    check("\"<parse(old, \"fa\")>\";", "\"fa\"");
+}

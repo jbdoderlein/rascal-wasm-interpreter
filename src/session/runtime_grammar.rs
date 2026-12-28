@@ -104,6 +104,30 @@ impl GrammarEnvironment {
 }
 
 impl Evaluator<'_> {
+    /// The compiled grammar for a start symbol and a map of definitions.
+    pub(super) fn prepared_grammar(
+        &self,
+        symbol: &Value,
+        definitions: &Value,
+        span: Span,
+    ) -> Result<Arc<crate::grammar_values::PreparedGrammar>, ExecutionError> {
+        let patterns = &self.session.concrete_patterns;
+        if let Value::Map(definitions) = definitions {
+            if let Some(known) = patterns.borrow().parser(symbol, definitions) {
+                self.check(span)?;
+                return Ok(known);
+            }
+        }
+        let grammar = crate::grammar_values::prepare(symbol, definitions, self.interrupt)
+            .map_err(|message| self.grammar_error(message, span))?;
+        let grammar = Arc::new(grammar);
+        if let Value::Map(definitions) = definitions {
+            patterns
+                .borrow_mut()
+                .keep_parser(symbol, definitions, grammar.clone());
+        }
+        Ok(grammar)
+    }
     pub(super) fn inline_parse(
         &mut self,
         ty: &Type,
@@ -156,12 +180,8 @@ impl Evaluator<'_> {
             ),
             _ => unreachable!("The operand has a string or resource location type."),
         };
-        let grammar = crate::grammar_values::prepare(
-            &root.symbol(),
-            &Value::Map(environment.definitions.clone()),
-            self.interrupt,
-        )
-        .map_err(|message| self.grammar_error(message, span))?;
+        let definitions = Value::Map(environment.definitions.clone());
+        let grammar = self.prepared_grammar(&root.symbol(), &definitions, span)?;
         let value = grammar
             // Expression.AsType parses with allowAmbiguity=true and an unlimited ambiguity depth.
             .parse(
@@ -343,8 +363,7 @@ impl Evaluator<'_> {
                         "parser requires one type argument.",
                     ));
                 }
-                crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
-                    .map_err(|message| self.grammar_error(message, span))?;
+                self.prepared_grammar(&fields[0], &fields[1], span)?;
                 return Ok(TypedValue::plain(Value::Parser(Arc::new(ParserValue {
                     reified: reified.value.clone(),
                     options,
@@ -394,7 +413,7 @@ impl Evaluator<'_> {
                     let tree = Type::Named("Tree".into());
                     Type::Set(Shared::from(Type::Function(
                         Shared::from(tree.clone()),
-                        vec![tree],
+                        vec![tree].into(),
                     )))
                 }
                 // AbstractFunction.bindKeywordArgs uses only declared keywords.
@@ -498,8 +517,7 @@ impl Evaluator<'_> {
                 ))
             }
         };
-        let grammar = crate::grammar_values::prepare(&fields[0], &fields[1], self.interrupt)
-            .map_err(|message| self.grammar_error(message, span))?;
+        let grammar = self.prepared_grammar(&fields[0], &fields[1], span)?;
         let value = match grammar.parse(&origin, text, options, self.interrupt) {
             Ok(value) => value,
             Err(failure) if first_ambiguity && failure.ambiguity.is_some() => {
