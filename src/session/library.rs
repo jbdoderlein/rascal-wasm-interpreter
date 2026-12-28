@@ -200,6 +200,30 @@ impl Evaluator<'_> {
         )
     }
 
+    /// `size` of a list, a set, or a map. No other native function has this name for these
+    /// arguments. None: `call_builtin` finds the result or the error.
+    pub(super) fn collection_size(
+        &self,
+        args: &[TypedValue],
+        span: Span,
+    ) -> Option<Result<TypedValue, ExecutionError>> {
+        let [collection] = args else { return None };
+        let (module, size) = match (&collection.value, collection.ty.unlabel()) {
+            (Value::List(items), Type::List(_)) => ("List", items.len()),
+            (Value::Set(items), Type::Set(_)) => ("Set", items.len()),
+            (Value::Map(entries), Type::Map(..)) => ("Map", entries.len()),
+            _ => return None,
+        };
+        module_available(module, None, &self.session.imports).then(|| {
+            self.check(span)?;
+            match module {
+                "List" => require!(self, "List", "size", span),
+                "Set" => require!(self, "Set", "size", span),
+                _ => require!(self, "Map", "size", span),
+            }
+            Ok(TypedValue::plain(Value::Integer(size.into())))
+        })
+    }
     pub(super) fn library_call(
         &mut self,
         name: &str,

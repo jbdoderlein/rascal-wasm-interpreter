@@ -1006,6 +1006,11 @@ impl Evaluator<'_> {
         keywords: crate::VecMap<TypedValue>,
         span: Span,
     ) -> Result<TypedValue, ExecutionError> {
+        if name == "size" && keywords.is_empty() {
+            if let Some(result) = self.collection_size(&args, span) {
+                return result;
+            }
+        }
         if let Some(name) = name.strip_prefix("type-schema::") {
             for (datatype, schema) in crate::reification::schemas() {
                 if let Some(fields) = schema.constructors.get(name) {

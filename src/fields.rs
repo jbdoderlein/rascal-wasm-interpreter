@@ -498,7 +498,11 @@ pub(crate) fn read(
                 return keywords
                     .get(name)
                     .map(|v| (v.clone(), field_type(value, &keyword.ty, definitions)))
-                    .ok_or_else(|| error("KeywordDefault", name));
+                    .ok_or(FieldError {
+                        // The caller computes the default.
+                        kind: "KeywordDefault",
+                        message: String::new(),
+                    });
             }
             let declared = definitions.get(datatype.as_str()).is_some_and(|d| {
                 d.all_fields().any(|fs| {
