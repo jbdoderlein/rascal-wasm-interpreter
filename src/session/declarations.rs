@@ -48,13 +48,12 @@ const CONSTRUCTORS: usize = 256;
 /// not a constant. The span is the current span after the evaluation of the default.
 ///
 /// The module of the access and the address of the constructor identify them. The weak reference
-/// keeps the address. A change of the declarations removes all entries
-/// (`Resolutions::current`), because a module can declare defaults for the complete datatype.
-/// `tables` finds a change of the types in the module of the constructor.
+/// keeps the address. A change of the declarations removes all entries (`Resolutions::current`):
+/// a module can declare defaults for the complete datatype. A new environment of a module, with
+/// other imports or types, is also such a change.
 #[derive(Debug)]
 pub(crate) struct ConstantDefaults {
     _constructor: std::sync::Weak<Constructor>,
-    tables: TypeTables,
     keywords: Arc<[(Type, Value, Span)]>,
 }
 /// The evaluation has no effect except on the current span, and it has no error.
@@ -1058,19 +1057,12 @@ impl Evaluator<'_> {
         };
         let caller = self.module_scope().filter(|_| !self.repl_scope())?;
         let scopes = &self.session.scopes;
-        let module = scopes.get(constructor.environment).root?;
         let key = (caller, Arc::as_ptr(constructor).addr());
         let declarations = scopes.declarations();
         let known = |e: &Self| {
             let mut resolved = e.session.scopes.resolved.borrow_mut();
             let defaults = resolved.current(declarations).defaults.get(&key)?;
-            let current = if module == caller {
-                defaults.tables.are_current(e.session)
-            } else {
-                let environment = e.session.scopes.get(module).environment.as_ref();
-                environment.is_some_and(|environment| defaults.tables.belong_to(environment))
-            };
-            current.then(|| defaults.keywords.clone())
+            Some(defaults.keywords.clone())
         };
         let defaults = known(self).or_else(|| {
             let defaults = self.constant_defaults(constructor, caller);
@@ -1138,7 +1130,6 @@ impl Evaluator<'_> {
                 }
             }
         }
-        let tables = TypeTables::of(self.session);
         self.current_span = old_span;
         self.source = old_source;
         self.scope = old_scope;
@@ -1147,7 +1138,6 @@ impl Evaluator<'_> {
         }
         ConstantDefaults {
             _constructor: Arc::downgrade(constructor),
-            tables,
             keywords: keywords.into(),
         }
     }
@@ -1396,5 +1386,55 @@ impl Evaluator<'_> {
             self.session.replace_environment(x);
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_default_for_the_datatype_removes_the_known_defaults() {
+        let mut session = Session::new();
+        let module = crate::ModuleSource {
+            source: "workspace:///M.rsc".into(),
+            code:
+                "module M\ndata D = d(int a = 1);\nint read(D x) = x.a;\nint again() = read(d());"
+                    .into(),
+        };
+        let modules = std::slice::from_ref(&module);
+        let call = |session: &mut Session| {
+            let code = "again();";
+            session
+                .evaluate_workspace_with_interrupt("r", code, &module.source, modules, &|| false)
+                .result
+                .value
+        };
+        assert_eq!(call(&mut session).as_deref(), Some("1"));
+        let is_module = |id: &usize| session.scopes.get(*id).module_name.is_some();
+        let id = (1..).find(is_module).unwrap();
+        let binding = session.scopes.get(id).bindings.get("d".into()).unwrap();
+        let Value::Constructor(constructor) = &binding.value else {
+            unreachable!()
+        };
+        let mut parameter = constructor.keywords[0].clone();
+        parameter.default.kind = ExprKind::Integer("7".into());
+        let source = constructor.source.clone();
+        let constructor = constructor.clone();
+        let defaults = vec![crate::scopes::ScopedKeyword { parameter, source }];
+        // The end of a command removes the entries. In a command, the counter does it.
+        let known = ConstantDefaults {
+            _constructor: Arc::downgrade(&constructor),
+            keywords: Arc::new([]),
+        };
+        let before = session.scopes.declarations();
+        let resolved = session.scopes.resolved.get_mut();
+        resolved.current(before).defaults.insert((id, 0), known);
+        let scope = session.scopes.get_mut(id);
+        scope.add_datatype_defaults("D".into(), defaults);
+        let after = session.scopes.declarations();
+        let resolved = session.scopes.resolved.get_mut();
+        assert!(resolved.current(after).defaults.is_empty());
+        assert_eq!(call(&mut session).as_deref(), Some("7"));
     }
 }

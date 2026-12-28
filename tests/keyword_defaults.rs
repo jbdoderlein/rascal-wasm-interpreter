@@ -55,6 +55,7 @@ fn a_default_for_the_datatype_replaces_the_default_of_the_constructor() {
     check(&[
         (BASE, USER, "<1,\"x\">"),
         (&base, USER, "<1,\"base\">"),
+        (BASE, USER, "<1,\"x\">"),
         (BASE, &user, "<7,\"x\">"),
         (BASE, USER, "<1,\"x\">"),
     ]);
