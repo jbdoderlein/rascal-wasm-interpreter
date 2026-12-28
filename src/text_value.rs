@@ -331,7 +331,7 @@ impl Reader<'_> {
             let ty = crate::reification::symbol_type(symbol).map_err(ReadError::Unsupported)?;
             let (datatype, parameters) = match ty {
                 Type::Named(n) => (n, vec![]),
-                Type::Applied(n, p) => (n, p),
+                Type::Applied(n, p) => (n, p.into_owned()),
                 _ => continue,
             };
             let Some(fields) = data(production, "Production", "choice") else {

@@ -1,8 +1,10 @@
 //! Share immutable payloads. Clone a payload only when a writer changes it.
 
+use crate::command::Type;
 use std::{
+    any::Any,
     ops::{Deref, DerefMut},
-    sync::Arc,
+    sync::{Arc, OnceLock},
 };
 
 #[derive(Debug)]
@@ -13,6 +15,7 @@ impl<T> Shared<T> {
     pub(crate) fn downgrade(&self) -> std::sync::Weak<T> {
         Arc::downgrade(&self.0)
     }
+    #[inline]
     pub(crate) fn is(&self, known: &std::sync::Weak<T>) -> bool {
         std::ptr::eq(Arc::as_ptr(&self.0), known.as_ptr())
     }
@@ -26,12 +29,39 @@ impl<T> Clone for Shared<T> {
         Self(Arc::clone(&self.0))
     }
 }
-impl<T> From<T> for Shared<T> {
+/// Types without parts are the elements of most collections. Each of them has one payload.
+fn common_type(ty: &Type) -> Option<&'static Shared<Type>> {
+    use Type::*;
+    static TYPES: [OnceLock<Shared<Type>>; 11] = [const { OnceLock::new() }; 11];
+    let at = match ty {
+        Int => 0,
+        Rat => 1,
+        Real => 2,
+        DateTime => 3,
+        Loc => 4,
+        Num => 5,
+        Bool => 6,
+        Str => 7,
+        Void => 8,
+        Value => 9,
+        Node => 10,
+        _ => return None,
+    };
+    Some(TYPES[at].get_or_init(|| Shared(Arc::new(ty.clone()))))
+}
+impl<T: 'static> From<T> for Shared<T> {
     fn from(value: T) -> Self {
+        // The Rust compiler removes this test for other payloads.
+        let ty = (&value as &dyn Any).downcast_ref();
+        if let Some(common) = ty.and_then(common_type) {
+            if let Some(common) = (common as &dyn Any).downcast_ref::<Self>() {
+                return common.clone();
+            }
+        }
         Self(Arc::new(value))
     }
 }
-impl<T: Default> Default for Shared<T> {
+impl<T: Default + 'static> Default for Shared<T> {
     fn default() -> Self {
         T::default().into()
     }
@@ -48,6 +78,10 @@ impl<T: Clone> DerefMut for Shared<T> {
     }
 }
 impl<T: Clone> Shared<T> {
+    /// The payload if no other reference exists.
+    pub(crate) fn try_own(self) -> Result<T, Self> {
+        Arc::try_unwrap(self.0).map_err(Self)
+    }
     pub(crate) fn into_owned(self) -> T {
         Arc::unwrap_or_clone(self.0)
     }
@@ -79,7 +113,7 @@ where
         (&mut **self).into_iter()
     }
 }
-impl<A, T: FromIterator<A>> FromIterator<A> for Shared<T> {
+impl<A, T: FromIterator<A> + 'static> FromIterator<A> for Shared<T> {
     fn from_iter<I: IntoIterator<Item = A>>(iter: I) -> Self {
         T::from_iter(iter).into()
     }
@@ -105,7 +139,7 @@ impl<T: serde::Serialize> serde::Serialize for Shared<T> {
         T::serialize(self, serializer)
     }
 }
-impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Shared<T> {
+impl<'de, T: serde::Deserialize<'de> + 'static> serde::Deserialize<'de> for Shared<T> {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         T::deserialize(deserializer).map(Into::into)
     }

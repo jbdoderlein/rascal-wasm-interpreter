@@ -394,7 +394,7 @@ impl Evaluator<'_> {
                     let tree = Type::Named("Tree".into());
                     Type::Set(Shared::from(Type::Function(
                         Shared::from(tree.clone()),
-                        vec![tree],
+                        vec![tree].into(),
                     )))
                 }
                 // AbstractFunction.bindKeywordArgs uses only declared keywords.

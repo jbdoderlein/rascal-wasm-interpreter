@@ -333,7 +333,7 @@ impl Writer<'_> {
         if params.is_empty() {
             self.ty(&Type::Void, depth + 1)?;
         } else {
-            self.ty(&Type::Tuple(params.to_vec()), depth + 1)?;
+            self.ty(&Type::Tuple(params.to_vec().into()), depth + 1)?;
         }
         self.end()
     }
@@ -429,7 +429,7 @@ mod tests {
             interrupt: &|| false,
         };
         writer.varint(0).unwrap();
-        writer.ty(&Type::Tuple(Vec::new()), 0).unwrap();
+        writer.ty(&Type::Tuple(Vec::new().into()), 0).unwrap();
         let message = crate::binary_value::wire::message(&writer.output, &|| false).unwrap();
         assert_eq!(message.id, 116);
     }

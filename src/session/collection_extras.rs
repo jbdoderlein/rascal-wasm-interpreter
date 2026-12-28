@@ -416,10 +416,13 @@ impl Evaluator<'_> {
                     self.check(span)?;
                     values.push(Value::Tuple(vec![a, b].into()));
                 }
-                let pair = Type::Tuple(vec![
-                    Type::Label(Shared::from(first_type), "first".into()),
-                    Type::Label(Shared::from(second_type), "second".into()),
-                ]);
+                let pair = Type::Tuple(
+                    vec![
+                        Type::Label(Shared::from(first_type), "first".into()),
+                        Type::Label(Shared::from(second_type), "second".into()),
+                    ]
+                    .into(),
+                );
                 Ok(extra_list(values, &pair))
             }
             "power" | "power1" if args.len() == 1 => {

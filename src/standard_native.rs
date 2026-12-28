@@ -288,7 +288,9 @@ impl NativeBinding {
             },
             Self::CollectionSplit => match parameters {
                 [Type::Str, Type::Str] => result == &Type::List(Shared::from(Type::Str)),
-                [list @ Type::List(_)] => result == &Type::Tuple(vec![list.clone(), list.clone()]),
+                [list @ Type::List(_)] => {
+                    result == &Type::Tuple(vec![list.clone(), list.clone()].into())
+                }
                 _ => false,
             },
             Self::StructuralEquality => {

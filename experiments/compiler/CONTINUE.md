@@ -36,11 +36,12 @@ interpreter. A check of the merged source with `-O1` and 160 of these cases also
 `checker/README.md` has the commands, the numbers, and the profile.
 
 - Repeated checks of large modules need 21 to 32 % less time. The start is faster.
-- The Wasm file is three times larger after gzip, and the first check in Wasm is slower.
+- The download is two times larger after gzip. The first check is slower, but the start is faster.
+  Together, the first result comes 9 to 26 % sooner in Chromium (`checker/README.md`).
 - The runtime uses most of the time, mainly to copy and remove values. The generated code uses
   only 5 %.
 
-The checker is not a part of the SDK. The user must decide D73 first. It did not run in a browser.
+The checker is not a part of the SDK. The user must decide D73 first.
 
 ### 2. Standalone programs
 
@@ -74,13 +75,32 @@ Open points:
   that uses a private function is thus an error, and an import can compete with a function of
   the module. An entry function in a copy of the application module is exact and simpler. It
   changes D71, so the user must confirm it.
-- **Time of one event.** The compiled Rascal code is only about 6 % of the time. Each request
-  compiles the regular expressions of `webApp` again (8 to 20 %). A cache is the first step.
+- **Time of one event.** Caches for regular expressions, resolved names, and type names make an
+  event 1.3 to 1.75 times faster than before (`speed/README.md`). The other costs are divided
+  over many operations. The next large step is to fix the called function when the image loads.
+- **Allocator.** The branch `compiler-allocator` makes events 6 to 9 % faster, with `unsafe`
+  code. The user must decide.
 - Errors of a published application show the `file://` paths of the build machine.
 
-### 4. Later
+### 4. Current studies
 
-- Browser tests before the next SDK release. They did not run in this work.
+`compiler-speed` (caches) and `compiler-values` (types that share their parts, fewer copies of
+values) are reviewed and merged. `speed/README.md` and `values/README.md` have the numbers.
+After each merge, all parts of `suites.py` passed, new random programs had no difference, and
+the 20 applications of `content.cjs compare` had none. In 24 upstream records (`Locations.rsc`), the
+interpreter reaches the step limit and the compiled code passes. Seven applications also had none in a long
+run of up to 1,500 events against the interpreter from before the two changes.
+
+These studies are open:
+
+- `compiler-size`: smaller generated code, for faster builds and smaller files.
+- `compiler-calls`: faster calls, and a faster selection between alternatives of a function.
+
+### 5. Later
+
+- Browser tests before the next SDK release. On 2026-12-28, `npm test` (3,027 checks) and all browser
+  tests passed in Chromium after the merge of the caches. After the merge of the values study,
+  only the Maven tests ran again, and they passed. Firefox did not run.
 
 ## Prepare a machine
 

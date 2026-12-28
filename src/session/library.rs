@@ -560,7 +560,7 @@ impl Evaluator<'_> {
                 }
                 return Ok(set(
                     pairs,
-                    &Type::Tuple(vec![element.clone(), element.clone()]),
+                    &Type::Tuple(vec![element.clone(), element.clone()].into()),
                 ));
             }
             "permutations" => {
@@ -842,7 +842,7 @@ impl Evaluator<'_> {
                 xs.iter()
                     .map(|(k, v)| Value::Tuple(vec![k.clone(), v.clone()].into()))
                     .collect::<Vec<_>>(),
-                &Type::Tuple(vec![key.clone(), value.clone()]),
+                &Type::Tuple(vec![key.clone(), value.clone()].into()),
             )),
             "toRel" => {
                 let value_type = match value.unlabel() {
@@ -867,7 +867,7 @@ impl Evaluator<'_> {
                 }
                 Ok(set(
                     pairs,
-                    &Type::Tuple(vec![key.clone(), value_type.clone()]),
+                    &Type::Tuple(vec![key.clone(), value_type.clone()].into()),
                 ))
             }
             "mapper" => {
@@ -982,7 +982,7 @@ impl Evaluator<'_> {
         span: Span,
     ) -> Result<Type, ExecutionError> {
         if let Type::Function(result, _) = function.ty.unlabel() {
-            let expected = Type::Function(result.clone(), parameters.to_vec());
+            let expected = Type::Function(result.clone(), parameters.to_vec().into());
             if function.ty.is_subtype_of(&expected) && !matches!(result.unlabel(), Type::Void) {
                 return Ok((**result).clone());
             }

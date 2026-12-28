@@ -280,10 +280,13 @@ fn pair((a, b): (i32, i32)) -> Value {
     Value::Tuple(vec![int(a), int(b)].into())
 }
 fn pair_type() -> Type {
-    Type::Tuple(vec![
-        Type::Label(Shared::from(Type::Int), "line".into()),
-        Type::Label(Shared::from(Type::Int), "column".into()),
-    ])
+    Type::Tuple(
+        vec![
+            Type::Label(Shared::from(Type::Int), "line".into()),
+            Type::Label(Shared::from(Type::Int), "column".into()),
+        ]
+        .into(),
+    )
 }
 impl std::ops::Deref for SourceLocationValue {
     type Target = Uri;

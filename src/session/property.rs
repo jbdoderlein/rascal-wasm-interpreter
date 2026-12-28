@@ -317,7 +317,7 @@ impl TypeGenerator {
                     };
                     fields.push(field);
                 }
-                Type::Tuple(fields)
+                Type::Tuple(fields.into())
             }
             Void => Type::Void,
         }
@@ -703,7 +703,7 @@ impl Evaluator<'_> {
     ) -> Result<Value, ExecutionError> {
         let (name, arguments) = match ty {
             Type::Named(name) => (*name, Vec::new()),
-            Type::Applied(name, arguments) => (*name, arguments.clone()),
+            Type::Applied(name, arguments) => (*name, arguments.to_vec()),
             _ => unreachable!("The caller selects data types."),
         };
         let datatype = self.session.datatypes[name.as_str()].clone();

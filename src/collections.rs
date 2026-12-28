@@ -16,6 +16,7 @@
 use num_bigint::BigInt;
 use num_traits::{Signed, ToPrimitive, Zero};
 
+use crate::entries::{Elements, Entries};
 use crate::value::{contains, Value};
 
 #[derive(Debug)]
@@ -58,36 +59,55 @@ pub(crate) fn checked_contains(
 }
 
 pub(crate) fn set_insert(
-    mut values: crate::shared::Shared<crate::entries::Elements>,
+    values: crate::shared::Shared<Elements>,
     element: Value,
     interrupt: &dyn Fn() -> bool,
 ) -> Result<Value, CollectionError> {
     poll(interrupt)?;
-    if !values.holds(&element).map_err(equality_error)? {
-        values.push_new(element);
+    if values.holds(&element).map_err(equality_error)? {
+        return Ok(Value::Set(values));
     }
-    Ok(Value::Set(values))
+    let mut values = Elements::with_room(values, 1);
+    values.push_new(element);
+    Ok(Value::Set(values.into()))
 }
 
 pub(crate) fn binary(
     op: &str,
-    left: &Value,
+    left: Value,
     right: &Value,
     interrupt: &dyn Fn() -> bool,
 ) -> Result<Value, CollectionError> {
     poll(interrupt)?;
     match (op, left, right) {
+        // The sum with an empty collection is the other operand.
+        ("+", Value::List(left), Value::List(items)) if left.is_empty() => {
+            Ok(Value::List(items.clone()))
+        }
+        ("+", Value::Set(left), Value::Set(items)) if left.is_empty() => {
+            Ok(Value::Set(items.clone()))
+        }
+        ("+", Value::Map(left), Value::Map(items)) if left.is_empty() => {
+            Ok(Value::Map(items.clone()))
+        }
+        ("+", left @ Value::List(_), Value::List(items))
+        | ("+", left @ Value::Set(_), Value::Set(items))
+            if items.is_empty() =>
+        {
+            Ok(left)
+        }
+        ("+", left @ Value::Map(_), Value::Map(items)) if items.is_empty() => Ok(left),
         ("+", Value::List(left), Value::List(right)) => {
-            let mut result = Vec::new();
-            for value in left.iter().chain(right) {
+            let mut result = Elements::with_room(left, right.len());
+            for value in right {
                 poll(interrupt)?;
-                result.push(value.clone());
+                result.push_new(value.clone());
             }
             Ok(Value::List(result.into()))
         }
         ("-", Value::List(left), Value::List(right)) => {
             let mut result = Vec::new();
-            for value in left {
+            for value in &left {
                 poll(interrupt)?;
                 result.push(value.clone());
             }
@@ -105,7 +125,7 @@ pub(crate) fn binary(
         }
         ("&", Value::List(left), Value::List(right)) => {
             let mut result = Vec::new();
-            for value in left {
+            for value in &left {
                 poll(interrupt)?;
                 if right.holds(value).map_err(equality_error)? {
                     result.push(value.clone());
@@ -115,7 +135,7 @@ pub(crate) fn binary(
         }
         ("+", Value::Set(left), Value::Set(right)) => {
             // The copy keeps the index of the left set.
-            let mut result: crate::entries::Elements = (**left).clone();
+            let mut result = Elements::with_room(left, right.len());
             for value in right {
                 poll(interrupt)?;
                 if !result.holds(value).map_err(equality_error)? {
@@ -126,7 +146,7 @@ pub(crate) fn binary(
         }
         ("-" | "&", Value::Set(left), Value::Set(right)) => {
             let mut result = Vec::new();
-            for value in left {
+            for value in &left {
                 poll(interrupt)?;
                 if right.holds(value).map_err(equality_error)? == (op == "&") {
                     result.push(value.clone());
@@ -136,9 +156,9 @@ pub(crate) fn binary(
         }
         ("<" | "<=" | ">" | ">=", Value::Set(left), Value::Set(right)) => {
             let (subset, superset) = if op.starts_with('>') {
-                (right, left)
+                (right, &left)
             } else {
-                (left, right)
+                (&left, right)
             };
             let mut included = true;
             for value in subset {
@@ -153,7 +173,7 @@ pub(crate) fn binary(
         }
         ("+", Value::Map(left), Value::Map(right)) => {
             // The copy keeps the index of the left map.
-            let mut result: crate::entries::Entries = (**left).clone();
+            let mut result = Entries::with_room(left, right.len());
             for (key, value) in right {
                 poll(interrupt)?;
                 if let Some(index) = result.find(key).map_err(equality_error)? {
@@ -166,9 +186,9 @@ pub(crate) fn binary(
         }
         ("<" | "<=" | ">" | ">=", Value::Map(left), Value::Map(right)) => {
             let (subset, superset) = if op.starts_with('>') {
-                (right, left)
+                (right, &left)
             } else {
-                (left, right)
+                (&left, right)
             };
             for (key, value) in subset {
                 poll(interrupt)?;
@@ -185,7 +205,7 @@ pub(crate) fn binary(
         }
         ("-" | "&", Value::Map(left), Value::Map(right)) => {
             let mut result = Vec::new();
-            for (key, value) in left {
+            for (key, value) in &left {
                 poll(interrupt)?;
                 let index = right.find(key).map_err(equality_error)?;
                 let keep = if op == "-" {
@@ -625,7 +645,7 @@ mod tests {
     }
 
     fn operation(op: &str, left: &Value, right: &Value) -> Value {
-        binary(op, left, right, &|| false).unwrap()
+        binary(op, left.clone(), right, &|| false).unwrap()
     }
 
     fn node() -> Value {
@@ -835,13 +855,13 @@ mod tests {
             ("<", list(&[1]), list(&[2])),
         ] {
             assert_eq!(
-                binary(op, &left, &right, &|| false).unwrap_err().kind,
+                binary(op, left, &right, &|| false).unwrap_err().kind,
                 "UnsupportedOperation"
             );
         }
         let functions = Value::List(vec![Value::Builtin("f".into())].into());
         assert_eq!(
-            binary("&", &functions, &functions, &|| false)
+            binary("&", functions.clone(), &functions, &|| false)
                 .unwrap_err()
                 .kind,
             "UnsupportedOperation"
@@ -849,7 +869,7 @@ mod tests {
         let functions =
             Value::Map(vec![(Value::Integer(1.into()), Value::Builtin("f".into()))].into());
         assert_eq!(
-            binary("&", &functions, &functions, &|| false)
+            binary("&", functions.clone(), &functions, &|| false)
                 .unwrap_err()
                 .kind,
             "UnsupportedOperation"
@@ -948,7 +968,7 @@ mod tests {
     #[test]
     fn interruption_stops_entry_searches_and_slice_loops() {
         assert_eq!(
-            binary("+", &list(&[]), &list(&[]), &|| true)
+            binary("+", list(&[]), &list(&[]), &|| true)
                 .unwrap_err()
                 .kind,
             "Interrupted"
@@ -966,7 +986,9 @@ mod tests {
             calls.get() == 5
         };
         assert_eq!(
-            binary("&", &large, &list(&[-1]), &stop).unwrap_err().kind,
+            binary("&", large.clone(), &list(&[-1]), &stop)
+                .unwrap_err()
+                .kind,
             "Interrupted"
         );
         calls.set(0);
@@ -1003,5 +1025,32 @@ mod tests {
             "Interrupted"
         );
         same(original, list(&[0, 1, 2]));
+    }
+    #[test]
+    fn a_sum_changes_only_an_operand_that_no_other_value_uses() {
+        let many: Vec<_> = (0..100).collect();
+        let pairs: Vec<_> = many.iter().map(|n| (*n, *n)).collect();
+        for (left, original, right) in [
+            (list(&many), list(&many), list(&[7, 100])),
+            (set(&many), set(&many), set(&[7, 100])),
+            (map(&pairs), map(&pairs), map(&[(7, 0), (100, 100)])),
+        ] {
+            // Make the index and the hash before the change.
+            crate::entries::hash_of(&left);
+            let copied = operation("+", &left, &right);
+            same(left.clone(), original);
+            let moved = binary("+", left, &right, &|| false).unwrap();
+            assert_eq!(
+                crate::entries::hash_of(&copied),
+                crate::entries::hash_of(&moved)
+            );
+            same(copied, moved);
+        }
+        let sum = operation("+", &set(&many), &set(&[7, 100]));
+        same(sum, set(&(0..101).collect::<Vec<_>>()));
+        for (empty, full) in [(list(&[]), list(&many)), (set(&[]), set(&many))] {
+            same(operation("+", &empty, &full), full.clone());
+            same(operation("+", &full, &empty), full.clone());
+        }
     }
 }

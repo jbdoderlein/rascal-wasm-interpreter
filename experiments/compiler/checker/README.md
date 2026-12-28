@@ -114,8 +114,7 @@ MB is the maximum memory of the process (native) or the Wasm memory after the ch
   The check of the small module in Wasm is slower.
 - The first check in Wasm is slower than in the interpreter, because Node.js compiles each Wasm
   function at its first call. With `node --no-wasm-lazy-compilation`, the first check of the small
-  module needs 287 ms in place of 591 ms, and the compilation needs about 0.2 s more. A browser
-  can have another behavior. It was not measured.
+  module needs 287 ms in place of 591 ms, and the compilation needs about 0.2 s more.
 - For `Rich.rsc`, compilation, start, and first check together need 1,993 ms with `-Os` and
   2,209 ms in the interpreter.
 - The Wasm file is three times larger after gzip. It has 23 MB of code and 6 MB of data.
@@ -128,6 +127,24 @@ MB is the maximum memory of the process (native) or the Wasm memory after the ch
 | Wasm, `-O3` | 358 s | 6.6 GB |
 
 Two builds ran at the same time. `compile_program` needs about 12 s of this time.
+
+## In a browser
+
+`browser.cjs` on 2026-12-28, Chromium, with the caches of `../speed`. Each time is the best of
+five browsers, in milliseconds. The outputs were equal. "Sum" is the Wasm compilation, the
+start, and the first check together. It does not include the download.
+
+| Variant | Start | `Small` sum | next | `Rich` sum | next | `Graph` sum | next |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Interpreter | 709 | 1,157 | 33 | 1,978 | 545 | 2,461 | 956 |
+| Compiled, `-Os` | 258 | 856 | 30 | 1,792 | 390 | 2,220 | 704 |
+
+The interpreter also needs `modules.prepared` and `workspace.json`:
+
+| Download without the type models, MB | gzip | Brotli |
+| --- | ---: | ---: |
+| Interpreter and its two files | 3.73 | 2.96 |
+| Compiled, `-Os` | 7.74 | 4.21 |
 
 ## Profile
 
