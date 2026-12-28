@@ -126,7 +126,8 @@ impl Writer {
 
 pub(crate) struct Reader {
     data: &'static [u8],
-    texts: Vec<&'static str>,
+    /// Each text, and its entry in the table of names after the first use as a name.
+    texts: Vec<(&'static str, Option<Ident>)>,
     payloads: Vec<Box<dyn Any>>,
     tables: Vec<Box<dyn Any>>,
     /// The name, the compiled module, and the text of each source.
@@ -161,16 +162,26 @@ impl Reader {
             shift += 7;
         }
     }
-    pub fn text(&mut self) -> &'static str {
+    /// The position of a text.
+    fn text_position(&mut self) -> usize {
         match self.number() {
             0 => {
                 let length = self.number();
                 let text = std::str::from_utf8(self.bytes(length)).expect("The image is valid.");
-                self.texts.push(text);
-                text
+                self.texts.push((text, None));
+                self.texts.len() - 1
             }
-            at => self.texts[at - 1],
+            at => at - 1,
         }
+    }
+    pub fn text(&mut self) -> &'static str {
+        let at = self.text_position();
+        self.texts[at].0
+    }
+    fn name(&mut self) -> Ident {
+        let at = self.text_position();
+        let (text, name) = &mut self.texts[at];
+        *name.get_or_insert_with(|| (*text).into())
     }
     fn payload<T: Stored, P: From<T> + Clone + 'static>(&mut self) -> P {
         match self.number() {
@@ -313,7 +324,20 @@ macro_rules! texts {
         })*
     };
 }
-texts!(String, Name, Ident, &'static str);
+texts!(String, &'static str);
+macro_rules! names {
+    ($($ty:ty),*) => {
+        $(impl Stored for $ty {
+            fn write(&self, w: &mut Writer) {
+                w.text(self);
+            }
+            fn read(r: &mut Reader) -> Self {
+                r.name().into()
+            }
+        })*
+    };
+}
+names!(Name, Ident);
 impl<T: Stored> Stored for Option<T> {
     fn write(&self, w: &mut Writer) {
         w.number(self.is_some().into());
