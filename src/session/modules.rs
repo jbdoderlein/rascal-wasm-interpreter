@@ -34,7 +34,7 @@ pub(crate) struct ModuleEnvironment {
     grammar: Shared<super::runtime_grammar::GrammarEnvironment>,
 }
 /// Make the value of a binding in a base module belong to the scope that extends it.
-pub(super) fn inherit(name: Ident, value: &mut Value, scope: usize) {
+pub(crate) fn inherit(name: Ident, value: &mut Value, scope: usize) {
     match value {
         Value::Function(functions) => {
             for function in functions {

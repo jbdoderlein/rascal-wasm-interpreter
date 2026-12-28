@@ -39,6 +39,15 @@ pub(crate) struct Writer {
     pub sources: HashMap<String, (usize, String)>,
     written: Vec<String>,
 }
+/// Compare the content of two values.
+pub(crate) fn equal<T: Stored>(a: &T, b: &T) -> bool {
+    let content = |value: &T| {
+        let mut writer = Writer::default();
+        value.write(&mut writer);
+        writer.data
+    };
+    content(a) == content(b)
+}
 /// Append a number.
 fn put(data: &mut Vec<u8>, mut n: usize) {
     while n >= 0x80 {
