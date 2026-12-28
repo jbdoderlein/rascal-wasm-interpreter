@@ -1,6 +1,7 @@
 //! Own variable scopes and remove unreachable scopes between commands.
 
 use crate::hash::FastMap;
+use crate::image::{Reader, Stored, Writer};
 use crate::name::Ident;
 use crate::{session::Binding, value::Value};
 use std::cell::RefCell;
@@ -228,23 +229,72 @@ crate::image::record!(ScopeExtras {
     import_order,
     import_capacity_known
 });
-crate::image::record!(Scope {
-    parent,
-    root,
-    bindings,
-    extras
-});
-impl crate::image::Stored for Scopes {
-    fn write(&self, w: &mut crate::image::Writer) {
-        self.slots.write(w);
+/// The scopes of the modules that this module extends. The image contains them first.
+fn bases(id: ScopeId, extras: &Option<Box<ScopeExtras>>) -> Vec<ScopeId> {
+    let environment = extras.as_ref().and_then(|e| e.environment.as_ref());
+    let bases = environment.into_iter().flat_map(|e| e.extensions.values());
+    bases.copied().filter(|base| *base < id).collect()
+}
+/// The binding that a module gets from a base.
+fn inherited(name: Ident, binding: &Binding, scope: ScopeId) -> Binding {
+    let mut binding = binding.clone();
+    crate::session::modules::inherit(name, &mut binding.value, scope);
+    binding
+}
+impl Stored for Scopes {
+    /// For each binding of a base, a flag tells if the module has the inherited binding.
+    fn write(&self, w: &mut Writer) {
+        w.number(self.slots.len());
+        for (id, scope) in self.slots.iter().enumerate() {
+            w.number(scope.is_some().into());
+            let Some(scope) = scope else { continue };
+            scope.parent.write(w);
+            scope.root.write(w);
+            scope.extras.write(w);
+            let mut own = scope.bindings.clone();
+            for base in bases(id, &scope.extras) {
+                let names = self.get(base).bindings.iter().map(|(name, binding)| {
+                    let same = own
+                        .get(name)
+                        .is_some_and(|own| crate::image::equal(own, &inherited(name, binding, id)));
+                    if same {
+                        own.remove(name);
+                    }
+                    same
+                });
+                names.collect::<Vec<_>>().write(w);
+            }
+            own.write(w);
+        }
         self.free.write(w);
     }
-    fn read(r: &mut crate::image::Reader) -> Self {
-        Self {
-            slots: Vec::read(r),
-            free: Vec::read(r),
-            ..Self::new()
+    fn read(r: &mut Reader) -> Self {
+        let mut scopes = Self::new();
+        scopes.slots.clear();
+        for id in 0..r.number() {
+            let scope = (r.number() == 1).then(|| {
+                let (parent, root) = Stored::read(r);
+                let extras = Stored::read(r);
+                let mut bindings = Bindings::new();
+                for base in bases(id, &extras) {
+                    let same = Vec::<bool>::read(r);
+                    bindings.reserve(same.len());
+                    let names = scopes.get(base).bindings.iter().zip(same);
+                    let names = names.filter(|(_, same)| *same);
+                    bindings.extend(names.map(|((n, b), _)| (n, inherited(n, b, id))));
+                }
+                bindings.extend(Bindings::read(r));
+                Box::new(Scope {
+                    parent,
+                    root,
+                    bindings,
+                    extras,
+                })
+            });
+            scopes.slots.push(scope);
         }
+        scopes.free = Stored::read(r);
+        scopes
     }
 }
 /// The scope, the name, and the session imports that add native alternatives.
