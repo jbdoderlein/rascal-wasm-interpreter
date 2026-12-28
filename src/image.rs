@@ -30,6 +30,7 @@ pub(crate) struct Writer {
     key: Vec<u8>,
     /// The start of the last span in the data.
     start: usize,
+    syntaxes: HashMap<u128, usize>,
     texts: HashMap<String, usize>,
     addresses: HashMap<*const (), usize>,
     payloads: HashMap<(TypeId, Vec<u8>), usize>,
@@ -658,7 +659,12 @@ impl Stored for ExprKind {
                 is_default,
                 body,
             } => {
-                put!(21 syntax, result, parameters, keywords);
+                w.number(21);
+                // The function of the module `Content` has no text.
+                syntax.write(body.span.end > 0, w);
+                result.write(w);
+                parameters.write(w);
+                keywords.write(w);
                 write_guard(guard, w);
                 is_default.write(w);
                 body.span.write(w);
@@ -713,7 +719,7 @@ impl Stored for ExprKind {
                 Self::Interpolated(last.into_iter().collect())
             }
             21 => Self::Lambda {
-                syntax: Stored::read(r),
+                syntax: SyntaxHash::read(r),
                 result: Stored::read(r),
                 parameters: Stored::read(r),
                 keywords: Stored::read(r),
@@ -852,7 +858,7 @@ impl Stored for Stmt {
                 is_test,
             } => {
                 w.number(1);
-                syntax.write(w);
+                syntax.write(true, w);
                 result.write(w);
                 name.write(w);
                 parameters.write(w);
@@ -870,7 +876,7 @@ impl Stored for Stmt {
         let kind = match r.number() {
             0 => StmtKind::Declare(Stored::read(r), Stored::read(r)),
             _ => StmtKind::Function {
-                syntax: Stored::read(r),
+                syntax: SyntaxHash::read(r),
                 result: Stored::read(r),
                 name: Stored::read(r),
                 parameters: Stored::read(r),
@@ -938,7 +944,26 @@ impl Stored for crate::value::TypeArguments {
         Vec::read(r).into()
     }
 }
-record!(SyntaxHash { 0 });
+impl SyntaxHash {
+    /// `declared`: a module declares the function. Only the image contains its syntax, so a
+    /// number replaces the hash. The runtime also makes the hashes of its own functions.
+    pub fn write(self, declared: bool, w: &mut Writer) {
+        if declared {
+            let next = w.syntaxes.len() + 1;
+            let number = *w.syntaxes.entry(self.0).or_insert(next);
+            w.number(number);
+        } else {
+            w.number(0);
+            w.bytes(&self.0.to_le_bytes());
+        }
+    }
+    pub fn read(r: &mut Reader) -> Self {
+        Self(match r.number() {
+            0 => u128::read(r),
+            number => number as u128,
+        })
+    }
+}
 record!(crate::fields::ConstructorFields {
     common_keywords,
     positional,

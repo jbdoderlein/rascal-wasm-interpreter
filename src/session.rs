@@ -216,7 +216,11 @@ crate::image::record!(FunctionCandidate {
 impl crate::image::Stored for FunctionCode {
     /// The declared functions of modules have no type bindings and no accumulators.
     fn write(&self, w: &mut crate::image::Writer) {
-        self.syntax.write(w);
+        let native = matches!(
+            self.body,
+            FunctionBody::Constructor(_) | FunctionBody::Native { .. }
+        );
+        self.syntax.write(!native, w);
         self.memo.write(w);
         self.result.write(w);
         self.parameters.write(w);
@@ -233,7 +237,7 @@ impl crate::image::Stored for FunctionCode {
     }
     fn read(r: &mut crate::image::Reader) -> Self {
         let mut code = Self {
-            syntax: Stored::read(r),
+            syntax: crate::command::SyntaxHash::read(r),
             memo: Stored::read(r),
             result: Stored::read(r),
             parameters: Stored::read(r),
