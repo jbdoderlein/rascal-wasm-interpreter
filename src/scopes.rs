@@ -313,10 +313,16 @@ impl Resolutions {
 }
 /// Split a qualified name into its module and its member. Most names have no
 /// colon, and the search for one character is much cheaper than for two.
+#[inline]
 pub(crate) fn split_qualified(name: &str) -> Option<(&str, &str)> {
-    if !name.as_bytes().contains(&b':') {
-        return None;
+    if name.as_bytes().contains(&b':') {
+        split_at_colon(name)
+    } else {
+        None
     }
+}
+#[inline(never)]
+fn split_at_colon(name: &str) -> Option<(&str, &str)> {
     let member = name.bytes().rposition(|byte| byte == b':')? + 1;
     match name[..member].strip_suffix("::") {
         Some(module) => Some((module, &name[member..])),

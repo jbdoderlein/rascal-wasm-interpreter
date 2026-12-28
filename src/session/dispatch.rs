@@ -83,6 +83,7 @@ impl Selection<'_> {
 }
 
 impl Evaluator<'_> {
+    #[inline]
     pub(super) fn selection<'a>(
         &self,
         alternatives: &'a Shared<Vec<FunctionCandidate>>,
@@ -114,23 +115,28 @@ impl Evaluator<'_> {
         }
     }
     pub(super) fn choices(&self, selection: &Selection) -> Vec<Choice> {
-        let mut choices = Vec::new();
-        for (index, f) in selection.alternatives.iter().enumerate() {
-            if selection.is_possible(f)
-                && (selection.key.is_none() || accepts_shape(f, selection.args))
-            {
-                choices.push((priority(f), index as u32));
-            }
-        }
+        let mut choices: Vec<_> = (0..)
+            .zip(selection.alternatives.iter())
+            .filter(|(_, f)| {
+                selection.is_possible(f)
+                    && (selection.key.is_none() || accepts_shape(f, selection.args))
+            })
+            .map(|(index, f)| (priority(f), index))
+            .collect();
         // The index of an alternative makes this order stable.
         if !choices.is_sorted() {
             choices.sort_unstable();
         }
-        self.keep_choices(selection, &choices);
+        if let Some(key) = selection.key {
+            self.keep_choices(selection, key, &choices);
+        }
         choices
     }
+    #[inline]
     pub(super) fn known_choices(&self, selection: &Selection) -> Option<Arc<[Choice]>> {
-        let key = selection.key?;
+        self.find_choices(selection, selection.key?)
+    }
+    fn find_choices(&self, selection: &Selection, key: (Key, usize)) -> Option<Arc<[Choice]>> {
         let scopes = &self.session.scopes;
         let mut resolved = scopes.resolved.borrow_mut();
         let dispatch = resolved
@@ -145,10 +151,7 @@ impl Evaluator<'_> {
         };
         same.then(|| choices.list.clone())
     }
-    fn keep_choices(&self, selection: &Selection, list: &[Choice]) {
-        let Some(key) = selection.key else {
-            return;
-        };
+    fn keep_choices(&self, selection: &Selection, key: (Key, usize), list: &[Choice]) {
         let scopes = &self.session.scopes;
         let mut resolved = scopes.resolved.borrow_mut();
         let sets = &mut resolved.current(scopes.declarations()).dispatch;
@@ -179,7 +182,10 @@ impl Evaluator<'_> {
     /// function does not know the productions of all patterns.
     #[inline(never)]
     pub(super) fn select_again(&self, selection: &Selection) {
-        if let Some(list) = self.known_choices(selection) {
+        let Some(key) = selection.key else {
+            return;
+        };
+        if let Some(list) = self.find_choices(selection, key) {
             let list = list
                 .iter()
                 .filter(|(_, index)| {
@@ -188,20 +194,23 @@ impl Evaluator<'_> {
                 })
                 .copied()
                 .collect::<Vec<_>>();
-            self.keep_choices(selection, &list);
+            self.keep_choices(selection, key, &list);
         }
     }
     /// Tell if the first pattern has another production than the argument. An
     /// unknown production gives `false`, and the matcher then decides.
     /// Source: ConcretePatternDispatchedFunction.call.
+    #[inline]
     pub(super) fn different_production(
         &self,
         f: &FunctionCandidate,
         selection: &Selection,
     ) -> bool {
-        let Some((_, actual)) = selection.production else {
-            return false;
-        };
+        selection
+            .production
+            .is_some_and(|(_, actual)| self.differs_from(f, selection, actual))
+    }
+    fn differs_from(&self, f: &FunctionCandidate, selection: &Selection, actual: u64) -> bool {
         !f.unresolved_import_order
             && f.parameters.first().is_some_and(|formal| {
                 !formal.varargs
