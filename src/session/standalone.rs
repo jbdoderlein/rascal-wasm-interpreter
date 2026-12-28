@@ -323,18 +323,18 @@ mod run {
     #[cfg(feature = "browser-salix")]
     pub struct Application {
         image: &'static [u8],
-        /// The entry module: `application::text`.
-        text: &'static str,
+        start: crate::application::Start<'static>,
         program: Program,
         /// An initialization failed. The interpreter loads the modules again after this.
         failed: bool,
     }
     #[cfg(feature = "browser-salix")]
     impl Application {
-        pub fn new(image: &'static [u8], text: &'static str) -> Self {
+        /// `start`: the file `application.txt` of the compiler.
+        pub fn new(image: &'static [u8], start: &'static str) -> Self {
             Self {
                 image,
-                text,
+                start: crate::application::Start::read(start),
                 program: Program::new(image),
                 failed: false,
             }
@@ -357,7 +357,7 @@ mod run {
             let mut output = String::new();
             let mut result = self.make(source, expression, capture, interrupt, &mut output);
             if let Some(error) = &mut result.diagnostic {
-                crate::application::relocate(error, self.text, source);
+                self.start.relocate(error, source);
             }
             output.push_str(&result.output);
             result.output = output;
@@ -374,8 +374,8 @@ mod run {
             interrupt: &dyn Fn() -> bool,
             output: &mut String,
         ) -> Evaluation {
-            use crate::application::{expression as compiled, normalize, FUNCTION};
-            let compiled = compiled(self.text);
+            use crate::application::{normalize, FUNCTION};
+            let compiled = self.start.expression;
             if normalize(expression) != compiled {
                 return Evaluation::error(Diagnostic::at(
                     &Source::new(source, expression),

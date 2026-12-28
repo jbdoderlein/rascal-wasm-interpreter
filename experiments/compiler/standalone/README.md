@@ -75,13 +75,13 @@ interpreter file of the browser host. It contains the runtime, the library, the 
 and the grammars. Project files and assets stay separate. The build uses the feature
 `browser-salix`.
 
-**Entry module.** The compiler makes a small module that imports the module and declares a
-function with the expression. If the expression contains a name that the module does not
-declare, the entry module also has the imports of the module. These errors stop the build
-with exit status 1. The source `application:///expression` shows the position in the expression:
+**Expression.** The compiler adds a function with the expression at the end of the module. The
+expression can use all declarations of the module, also the private ones, and its imports. These
+errors stop the build with exit status 1. The source `application:///expression` shows the
+position in the expression:
 
 - a syntax error, or an input that is not one expression;
-- a call of a function that does not exist, or that is private in the module;
+- a call of a function that does not exist;
 - a call of a function whose result cannot be `Content`.
 
 Other errors in the expression, for example an incorrect argument, occur at the start.
@@ -107,14 +107,9 @@ current application then continues.
 
 - Locations have the `file://` paths of the build machine. The interpreter in a browser gives
   the URLs of the modules. An error message of a public application thus shows these paths.
-- If the expression gives a value that is not `Content`, and the compiler cannot find this,
-  the start gives a diagnostic. The interpreter gives the value without a preview.
 - The answer to a start has `null` for `module`.
 - An interrupt during the start has the location of the running code. The interpreter can
   also stop in its parser.
-- If the expression uses names of the module and names of its imports, a function of an
-  import can be an alternative for a function of the module with the same name. In the
-  interpreter, the function of the module comes first.
 
 ## Checks
 

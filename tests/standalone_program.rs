@@ -120,11 +120,13 @@ fn searches_a_local_name_that_an_extending_module_declares() {
 }
 
 #[test]
-fn makes_the_entry_module_of_an_application() {
+fn compiles_the_start_expression_in_the_module() {
     let code = "module App
 import Other;
 int number() = 1;
-Content main() = page(\"main\");";
+private str title = \"secret\";
+private Content own(str text) = page(text);
+Content main() = page(\"main\"); // The last line has no line break.";
     // `main` of an imported module does not replace `main` of the module.
     let other = "module Other
 extend Content;
@@ -133,13 +135,11 @@ Content page(str text) = content(plain(text));";
     let compile = |expression: &str| {
         compile_application(module("App", code), &[module("Other", other)], expression)
     };
-    // The expression has the imports of the module, and it can call the `main` of the module.
-    for expression in ["main()", " page(\"a\") ; ", "page(\n  \"b\")"] {
+    // The expression can use the imports and the private declarations of the module.
+    for expression in ["main()", " page(\"a\") ; ", "page(\n  \"b\")", "own(title)"] {
         let program = compile(expression).unwrap();
         assert!(program.errors.is_empty(), "{:?}", program.errors);
         assert!(!program.image.is_empty());
-        let imported = program.application.unwrap().contains("import \\Other;");
-        assert_eq!(imported, expression != "main()");
     }
     let error = |expression: &str| {
         let errors = match compile(expression) {
