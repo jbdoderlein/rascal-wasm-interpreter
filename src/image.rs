@@ -28,6 +28,8 @@ pub(crate) struct Writer {
     /// The data with the position of each text and payload in place of its first content.
     /// Equal payloads have equal keys.
     key: Vec<u8>,
+    /// The start of the last span in the data.
+    start: usize,
     texts: HashMap<String, usize>,
     addresses: HashMap<*const (), usize>,
     payloads: HashMap<(TypeId, Vec<u8>), usize>,
@@ -81,7 +83,7 @@ impl Writer {
         if let Some(at) = self.addresses.get(&address) {
             return self.number(at + 1);
         }
-        let (data, key) = (self.data.len(), self.key.len());
+        let (data, key, start) = (self.data.len(), self.key.len(), self.start);
         put(&mut self.data, 0);
         payload.write(self);
         let content = (TypeId::of::<T>(), self.key.split_off(key));
@@ -90,6 +92,7 @@ impl Writer {
         if at != next {
             // An equal payload has the same parts, so this content defines nothing.
             self.data.truncate(data);
+            self.start = start;
             put(&mut self.data, at + 1);
         }
         put(&mut self.key, at + 1);
@@ -114,15 +117,16 @@ impl Writer {
         }
         keys.retain(|name, _| table.contains_key(name));
         for (name, value) in table {
-            let (data, key) = (self.data.len(), self.key.len());
+            let (data, key, start) = (self.data.len(), self.key.len(), self.start);
             self.number(2);
             name.write(self);
-            let start = self.key.len();
+            let at = self.key.len();
             value.write(self);
-            let value = self.key[start..].to_vec();
+            let value = self.key[at..].to_vec();
             if keys.get(name) == Some(&value) {
                 self.data.truncate(data);
                 self.key.truncate(key);
+                self.start = start;
             } else {
                 keys.insert(name.clone(), value);
             }
@@ -135,6 +139,8 @@ impl Writer {
 
 pub(crate) struct Reader {
     data: &'static [u8],
+    /// The start of the last span.
+    start: usize,
     /// Each text, and its entry in the table of names after the first use as a name.
     texts: Vec<(&'static str, Option<Ident>)>,
     payloads: Vec<Box<dyn Any>>,
@@ -147,6 +153,7 @@ impl Reader {
     pub fn new(data: &'static [u8], natives: &'static [NativeBinding]) -> Self {
         Self {
             data,
+            start: 0,
             texts: Vec::new(),
             payloads: Vec::new(),
             tables: Vec::new(),
@@ -443,7 +450,31 @@ impl<A: Stored, B: Stored> Stored for (A, B) {
     }
 }
 
-record!(Span { start, end });
+impl Stored for Span {
+    /// The start is relative to the last span, and the end is relative to the start. Most
+    /// numbers are then small.
+    fn write(&self, w: &mut Writer) {
+        let distance = self.start as isize - w.start as isize;
+        put(
+            &mut w.data,
+            (distance << 1 ^ distance >> (isize::BITS - 1)) as usize,
+        );
+        put(&mut w.data, self.end - self.start);
+        put(&mut w.key, self.start);
+        put(&mut w.key, self.end);
+        w.start = self.start;
+    }
+    fn read(r: &mut Reader) -> Self {
+        let distance = r.number();
+        let distance = (distance >> 1) as isize ^ -((distance & 1) as isize);
+        let start = r.start.wrapping_add_signed(distance);
+        r.start = start;
+        Self {
+            start,
+            end: start + r.number(),
+        }
+    }
+}
 impl Stored for Source {
     /// The spaces between the declarations are only a number.
     fn write(&self, w: &mut Writer) {
@@ -527,13 +558,13 @@ variants!(SyntaxType {
 });
 impl Stored for Pattern {
     fn write(&self, w: &mut Writer) {
-        self.kind.write(w);
         self.span.write(w);
+        self.kind.write(w);
     }
     fn read(r: &mut Reader) -> Self {
         Self {
-            kind: Stored::read(r),
             span: Stored::read(r),
+            kind: Stored::read(r),
             resolution: Default::default(),
         }
     }
@@ -554,7 +585,7 @@ impl<A: Stored, B: Stored, C: Stored> Stored for (A, B, C) {
         (A::read(r), B::read(r), C::read(r))
     }
 }
-record!(Expr { kind, span });
+record!(Expr { span, kind });
 /// An expression that is not in the image. A program does not evaluate it.
 fn compiled_part() -> ExprKind {
     ExprKind::Statement(Box::new(compiled_statement(Span { start: 0, end: 0 })))
@@ -735,15 +766,15 @@ impl Stored for VisitCase {
     }
 }
 record!(Parameter {
+    span,
     pattern,
-    varargs,
-    span
+    varargs
 });
 record!(KeywordParameter {
+    span,
     ty,
     name,
-    default,
-    span
+    default
 });
 record!(PropertyTags {
     is_test,
@@ -856,7 +887,7 @@ impl Stored for Stmt {
         }
     }
 }
-record!(Assignable { kind, span });
+record!(Assignable { span, kind });
 variants!(AssignableKind {
     0 Name(a), 1 Index(a, b), 2 Field(a, b), 3 Tuple(a), 4 Constructor(a, b),
     5 Slice { target, start, second, end }, 6 Default(a, b),
