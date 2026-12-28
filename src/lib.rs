@@ -3,6 +3,8 @@
 //! This increment prepares a restricted grammar-module syntax and retains shared parse forests.
 //! It evaluates basic values, closures, collections, data constructors, and statements in persistent sessions.
 
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+mod allocator;
 #[cfg(any(
     not(target_arch = "wasm32"),
     all(feature = "standalone", feature = "browser-salix")
