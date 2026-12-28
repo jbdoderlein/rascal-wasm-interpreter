@@ -7,6 +7,8 @@
 mod emit;
 #[cfg(not(target_arch = "wasm32"))]
 mod reach;
+// The Wasm runtime uses only some of these functions.
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub(crate) mod walk;
 
 #[cfg(not(target_arch = "wasm32"))]

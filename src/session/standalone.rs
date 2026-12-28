@@ -404,7 +404,14 @@ mod run {
             let command = Source::new(source, format!("{name}();"));
             session.capture_content = capture;
             let mut e = session.enter(command, *scope, interrupt);
-            let result = e.call_main(&name, None);
+            let mut result = e.call_main(&name, None);
+            // The function has the result type `value`, because the module does not always
+            // import the type `Content`.
+            if let Ok(TypedValue { value, ty }) = &mut result {
+                if matches!(value, Value::Data { datatype, .. } if datatype == "Content") {
+                    *ty = Type::Named("Content".into());
+                }
+            }
             let result = e.evaluation(result);
             session.capture_content = false;
             result

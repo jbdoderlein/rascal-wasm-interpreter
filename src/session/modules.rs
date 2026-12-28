@@ -1184,6 +1184,7 @@ impl Session {
         })
     }
     /// The modules in the order of their initialization, with their scopes.
+    #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn module_order(
         &self,
         sources: &[ModuleSource],

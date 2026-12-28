@@ -9,7 +9,9 @@ mod interactive_content;
 mod io_library;
 pub(crate) use content::callable_type as content_callable_type;
 pub use interactive_content::{ContentPreview, ContentResponse, ContentResult};
-pub(crate) use matching::{has_interpolated_string, PatternResolution};
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) use matching::has_interpolated_string;
+pub(crate) use matching::PatternResolution;
 mod datetime_library;
 pub(crate) mod declarations;
 pub(crate) mod dispatch;

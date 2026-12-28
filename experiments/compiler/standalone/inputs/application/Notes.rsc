@@ -76,3 +76,6 @@ void view(Model m) {
   button(onClick(failure()), "failure");
   button(onClick(outside()), "outside");
 }
+
+// The start expression can use a private function.
+private Content hiddenWebApp() = notesWebApp();
